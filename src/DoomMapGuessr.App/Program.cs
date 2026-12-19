@@ -40,21 +40,12 @@ namespace DoomMapGuessr;
 
 internal sealed class Program
 {
-
 	private const string TRUE = "1";
 	private const string FALSE = "0";
 
 	private const string DB_URL = "https://raw.githubusercontent.com/MF366-Coding/DoomMapGuessr/refs/heads/main/data/MAPDAT4.db";
 	private const string DB_DOLU_URL = "https://raw.githubusercontent.com/MF366-Coding/DoomMapGuessr/refs/heads/main/data/MAPDAT4.dolu";
 	private const string CACHED_DB_ENTRYNAME = "__0";
-
-	// DAY_TICKS constant was obtained using C# interactive mode and DateTime
-	private const long DAY_TICKS = 864000000000;
-	private const long WEEK_TICKS = DAY_TICKS * 7;
-	private const long MONTH_TICKS = DAY_TICKS * 30; // ticks in a 30-day month
-	private const long TRIMESTER_TICKS = DAY_TICKS * 90; // ticks in a trimester where every month has 30 days
-	private const long SEMESTER_TICKS = DAY_TICKS * 180; // ticks in a semester where every month has 30 days
-	private const long YEAR_TICKS = DAY_TICKS * 365; // ignoring leap years cuz physics says so :)
 
 	public static IHost Host { get; private set; } = null!;
 
@@ -102,7 +93,6 @@ internal sealed class Program
 
 	private static void PrepareApplicationSettingsInternally(ISettingsService settings)
 	{
-
 		#region Language Settings
 
 		if (!settings.Contains("Language.?"))
@@ -117,13 +107,11 @@ internal sealed class Program
 				)
 			)
 		{
-
 			settings.Set(
 				"Language.Culture", App.AllowedCultures.Contains(App.SystemCulture.Name, StringComparer.OrdinalIgnoreCase)
 										? App.SystemCulture.Name
 										: App.AllowedCultures[0]
 			);
-
 		}
 
 		#endregion
@@ -193,35 +181,30 @@ internal sealed class Program
 			settings.Set("Update.Check", 1); // 1 for always check, 0 for never check
 
 		#endregion
-
 	}
 
 	public static void PrepareApplicationSettings(
 		ISettingsService settings
 	)
 	{
-
 		if (settings is IniSettingsService { IsIniParsed: false } ini)
 			ini.Load().Parse();
 
 		PrepareApplicationSettingsInternally(settings);
 
 		settings.Save();
-
 	}
 
 	private static async Task PrepareApplicationSettingsAsync(
 		ISettingsService settings
 	)
 	{
-
 		if (settings is IniSettingsService { IsIniParsed: false } ini)
 			ini.Load().Parse();
 
 		PrepareApplicationSettingsInternally(settings);
 
 		await settings.SaveAsync();
-
 	}
 
 	private static async Task<DatabaseFetchResult> DownloadSqliteDatabase_CheckPeriodicallyAsync(string? dbSourceOverride, string? doluSourceOverride, bool cacheExists, long dateOfLastCheck, long tickDifference)
@@ -285,7 +268,6 @@ internal sealed class Program
 		string[] args
 	)
 	{
-
 		// DoomMapGuessr [DbZeroSource] [DoluZeroSource]
 		await PrepareRequirementsAsync(args);
 
@@ -296,30 +278,24 @@ internal sealed class Program
 			.StartWithClassicDesktopLifetime(args);
 
 		return 0;
-
 	}
 
 	private static void PrepareDependencyInjection(string[] args)
 	{
-
 		Host = CreateHostBuilder(args).Build();
 		Host.Start();
 		ApplicationServices.Root = Host.Services;
-
 	}
 
 	private static async Task PrepareDependencyInjectionAsync(string[] args)
 	{
-
 		Host = CreateHostBuilder(args).Build();
 		await Host.StartAsync();
 		ApplicationServices.Root = Host.Services;
-
 	}
 
 	public static void PrepareRequirements(string[] args)
 	{
-
 		// Host and DI
 		PrepareDependencyInjection(args);
 		ApplicationServices.VersionInfo = new(Assembly.GetExecutingAssembly());
@@ -329,19 +305,10 @@ internal sealed class Program
 		// Fetch latest release
 		if (ApplicationServices.Get<ISettingsService>().GetBoolean("Update.Check"))
 			ApplicationServices.SavedRelease = ReleaseFetcher.FetchLatest("mf366-dev", "DoomMapGuessr");
-
-		DownloadSqliteDatabase();
-
 	}
-
-	// TODO: implement this method (see DownloadSqliteDatabaseAsync in this file)
-	// XXX: very important: we are not throwing NotImplemented solely cuz it breaks design mode
-	// XXX: THIS HAS TO BE CHANGED LATER
-	private static void DownloadSqliteDatabase() { }
 
 	public static async Task PrepareRequirementsAsync(string[] args)
 	{
-
 		// Host and DI
 		await PrepareDependencyInjectionAsync(args);
 		ApplicationServices.VersionInfo = new(Assembly.GetExecutingAssembly());
@@ -351,14 +318,5 @@ internal sealed class Program
 		// Fetch latest release
 		if (ApplicationServices.Get<ISettingsService>().GetBoolean("Update.Check"))
 			ApplicationServices.SavedRelease = await ReleaseFetcher.FetchLatestAsync("mf366-dev", "DoomMapGuessr");
-
-#if DEBUG
-		bool argsExist = args.Length >= 2;
-		await DownloadSqliteDatabaseAsync(argsExist ? args[0] : DB_URL, args.Length != 0 ? args[1] : DB_DOLU_URL);
-#else
-		await DownloadSqliteDatabaseAsync();
-#endif
-
 	}
-
 }
