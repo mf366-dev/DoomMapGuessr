@@ -155,13 +155,8 @@ internal sealed class Program
 		if (!settings.Contains("Database.?"))
 			settings.Set<string?>("Database.*", null);
 
-		int periodicity = settings.GetInt32("Database.CheckPeriodicityMode");
-
-		if (!settings.Contains("Database.CheckPeriodicityMode") || periodicity < 1 || periodicity > 8)
-			settings.Set("Database.CheckPeriodicityMode", 3); // check weekly
-
 		if (!settings.Contains("Database.DateOfLastCheck") || settings.GetInt64("Database.DateOfLastCheck") == -1)
-			settings.Set("Database.DateOfLastCheck", new DateTime(0).Ticks.ToString());
+			settings.Set("Database.DateOfLastCheck", new DateTime(0, DateTimeKind.Utc).Ticks.ToString());
 
 		#endregion
 
@@ -231,13 +226,11 @@ internal sealed class Program
 
 	private static async Task<DatabaseFetchResult> DownloadSqliteDatabase_CheckPeriodicallyAsync(string? dbSourceOverride, string? doluSourceOverride, bool cacheExists, long dateOfLastCheck, long tickDifference)
 	{
-
 		var settings = ApplicationServices.Get<ISettingsService>();
 		var cache = ApplicationServices.Get<IFullCachingService>();
 
 		try
 		{
-
 			string doluSource = doluSourceOverride ?? DB_DOLU_URL;
 			string doluString = (await DatabaseFetcher.FetchStringAsync(doluSource, default)).Trim();
 			long dateOfLastDatabaseUpdate = Int64.Parse(doluString);
@@ -251,62 +244,31 @@ internal sealed class Program
 			settings.Set("Database.DateOfLastCheck", DateTime.UtcNow.Ticks);
 
 			await settings.SaveAsync();
-
 		}
 		catch (Exception ex) when (ex is HttpRequestException or OverflowException or FormatException or DummyException)
 		{
-
 			settings.Set("Database.DateOfLastCheck", DateTime.UtcNow.Ticks);
 
 			await settings.SaveAsync();
 
 			if (await cache.GetBytesAsync(CACHED_DB_ENTRYNAME) is null)
 				return DatabaseFetchResult.CheckErrorNoCache; // critical error
-
 		}
-		
-		return DatabaseFetchResult.CheckAndCache;
 
+		return DatabaseFetchResult.CheckAndCache;
 	}
 
 
 	public static async Task<DatabaseFetchResult> DownloadSqliteDatabaseAsync(string? dbSourceOverride = null, string? doluSourceOverride = null)
 	{
-
 		var settings = ApplicationServices.Get<ISettingsService>();
 		var cache = ApplicationServices.Get<IFullCachingService>();
 
 		long dateOfLastCheck = settings.GetInt64("Database.DateOfLastCheck");
 		bool databaseCacheExists = cache.Exists(CACHED_DB_ENTRYNAME);
 
-		if (dateOfLastCheck < 1)
-		{
-
-			// will always try to cache if it's the first time playing
-			// ticks = 0 is not guaranteed to mean that it's the first time playing
-			// but it's a good aproximation
-			// also who the fuck playing DoomMapGuessr in the big 0001 :sob:
-			return await DownloadSqliteDatabase_CheckPeriodicallyAsync(dbSourceOverride, doluSourceOverride, databaseCacheExists, dateOfLastCheck, 1);
-
-		}
-
-		return ApplicationServices.Get<ISettingsService>().GetInt32("Database.CheckPeriodicityMode") switch
-		{
-
-			2 => await DownloadSqliteDatabase_CheckPeriodicallyAsync(dbSourceOverride, doluSourceOverride, databaseCacheExists, dateOfLastCheck, DAY_TICKS),
-			3 => await DownloadSqliteDatabase_CheckPeriodicallyAsync(dbSourceOverride, doluSourceOverride, databaseCacheExists, dateOfLastCheck, WEEK_TICKS),
-			4 => await DownloadSqliteDatabase_CheckPeriodicallyAsync(dbSourceOverride, doluSourceOverride, databaseCacheExists, dateOfLastCheck, MONTH_TICKS),
-			5 => await DownloadSqliteDatabase_CheckPeriodicallyAsync(dbSourceOverride, doluSourceOverride, databaseCacheExists, dateOfLastCheck, TRIMESTER_TICKS),
-			6 => await DownloadSqliteDatabase_CheckPeriodicallyAsync(dbSourceOverride, doluSourceOverride, databaseCacheExists, dateOfLastCheck, SEMESTER_TICKS),
-			7 => await DownloadSqliteDatabase_CheckPeriodicallyAsync(dbSourceOverride, doluSourceOverride, databaseCacheExists, dateOfLastCheck, YEAR_TICKS),
-
-			8 when databaseCacheExists is false => DatabaseFetchResult.CheckErrorNoCache, // in this case, not an error, but still falls into the same category 
-
-			// this is case 1 (previously case 2) which is the default
-			_ => await DownloadSqliteDatabase_CheckPeriodicallyAsync(dbSourceOverride, doluSourceOverride, databaseCacheExists, dateOfLastCheck, 1) // at least 1 tick of difference
-
-		};
-
+		// at least 1 tick of difference
+		return await DownloadSqliteDatabase_CheckPeriodicallyAsync(dbSourceOverride, doluSourceOverride, databaseCacheExists, dateOfLastCheck, 1);
 	}
 
 	/// <summary>
