@@ -40,6 +40,8 @@ namespace DoomMapGuessr;
 
 internal sealed class Program
 {
+	private Program() { }
+
 	private const string TRUE = "1";
 	private const string FALSE = "0";
 
@@ -63,33 +65,30 @@ internal sealed class Program
 		string[] args
 	) =>
 		Microsoft.Extensions.Hosting.Host.CreateDefaultBuilder(args)
-				 .ConfigureServices((
-										ctx,
-										services
-									) =>
-									{
+		.ConfigureServices((
+				ctx,
+				services
+			) =>
+			{
+				services.AddSingleton<ISettingsService>(
+					_ => new IniSettingsService(Path.Join(AppDataDirectory, "config.ini"))
+				);
 
-										services.AddSingleton<ISettingsService>(_ => new IniSettingsService(
-																					Path.Join(AppDataDirectory, "config.ini")
-																				)
-										);
+				services.AddSingleton<IFullCachingService>(_ => new CachingService(Path.Join(AppDataDirectory, "AppCache")));
 
-										services.AddSingleton<IFullCachingService>(_ => new CachingService(Path.Join(AppDataDirectory, "AppCache")));
+				services.AddSingleton<MainWindowViewModel>();
+				services.AddSingleton<HomePageViewModel>();
+				services.AddSingleton<ClassicModeViewModel>();
+				services.AddSingleton<PrecisionModeViewModel>();
+				services.AddSingleton<AchievementsUnlockablesViewModel>();
+				services.AddSingleton<SettingsPageViewModel>();
 
-										services.AddSingleton<MainWindowViewModel>();
-										services.AddSingleton<HomePageViewModel>();
-										services.AddSingleton<ClassicModeViewModel>();
-										services.AddSingleton<PrecisionModeViewModel>();
-										services.AddSingleton<AchievementsUnlockablesViewModel>();
-										services.AddSingleton<SettingsPageViewModel>();
+				services.AddSingleton<SqLiteConnectionFactory>();
 
-										services.AddSingleton<SqLiteConnectionFactory>();
-
-										// MainWindowViewModel is both the view model and the navigation service
-										services.AddSingleton<INavigationService>(s => s.GetRequiredService<MainWindowViewModel>());
-
-									}
-				 );
+				// MainWindowViewModel is both the view model and the navigation service
+				services.AddSingleton<INavigationService>(s => s.GetRequiredService<MainWindowViewModel>());
+			}
+		);
 
 	private static void PrepareApplicationSettingsInternally(ISettingsService settings)
 	{
@@ -108,9 +107,10 @@ internal sealed class Program
 			)
 		{
 			settings.Set(
-				"Language.Culture", App.AllowedCultures.Contains(App.SystemCulture.Name, StringComparer.OrdinalIgnoreCase)
-										? App.SystemCulture.Name
-										: App.AllowedCultures[0]
+				"Language.Culture",
+				App.AllowedCultures.Contains(App.SystemCulture.Name, StringComparer.OrdinalIgnoreCase)
+					? App.SystemCulture.Name
+					: App.AllowedCultures[0]
 			);
 		}
 
