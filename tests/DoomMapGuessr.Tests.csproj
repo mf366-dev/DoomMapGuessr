@@ -9,7 +9,8 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="MSTest" Version="4.2.3" />
+		<!-- TODO: swap MSTest for xUnit -->
+		<PackageReference Include="MSTest" />
 	</ItemGroup>
 
 	<ItemGroup>

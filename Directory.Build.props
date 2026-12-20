@@ -1,0 +1,74 @@
+<!--
+Note for future self:
+- These properties are shared between all projects in the solution;
+- Any property defined here can be explicitly overridden in any of said projects.
+-->
+<Project>
+	<!-- Properties common to all projects. -->
+	<PropertyGroup>
+		<LangVersion>14</LangVersion>
+		<CheckForOverflowUnderflow>true</CheckForOverflowUnderflow>
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+	</PropertyGroup>
+
+	<!-- Metadata. -->
+	<PropertyGroup>
+		<Authors>Matthew</Authors>
+
+		<Copyright>Copyright 2026 Matthew</Copyright>
+		<PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
+
+		<Description>The geo-guessing game of DOOM.</Description>
+
+		<RepositoryUrl>https://github.com/mf366-dev/DoomMapGuessr/</RepositoryUrl>
+
+		<RepositoryType>git</RepositoryType>
+		<IsPackable>false</IsPackable> <!-- not actually packable for most of the projects -->
+	</PropertyGroup>
+
+	<!-- Analysis configurations. -->
+	<PropertyGroup>
+		<AnalysisLevel>latest-all</AnalysisLevel>
+		<AnalysisMode>All</AnalysisMode>
+
+		<!-- CA1034 leads to false positives when using C# 14 extension members -->
+		<!-- CA1043 doesn't let us do this[Range] and this[CustomType] -->
+		<!-- CA1078 leads to false positives when using C# 14 extension members. Also, CS3001 is
+        better for this check. -->
+		<NoWarn>$(NoWarn);CA1034;CA1043;CA1708</NoWarn>
+	</PropertyGroup>
+
+
+	<!-- XXX: Change all of these on a new version -->
+	<PropertyGroup Label="Versioning Data">
+		<SemVerMajor>3</SemVerMajor> <!-- major only (e.g.: 3 for v3.0.0) -->
+		<VersionPrefix>3.0.0</VersionPrefix> <!-- major.minor.patch -->
+		<VersionSuffix>beta202612</VersionSuffix> <!-- pre-release suffix without hyphen (beta,
+        alpha, prereleaseX) or empty if stable -->
+		<PackageReleaseNotes>See https://github.com/mf366-dev/DoomMapGuessr/releases/
+			for the full changelog.</PackageReleaseNotes> <!-- release notes -->
+	</PropertyGroup>
+
+	<!-- Don't make changes to this group. Everything is determined from data above. -->
+	<ItemGroup>
+		<AssemblyMetadata Include="SemVersion" Value="$(VersionPrefix)"
+			Condition="'$(VersionSuffix)' == ''" />
+		<AssemblyMetadata Include="SemVersion" Value="$(VersionPrefix)-$(VersionSuffix)"
+			Condition="'$(VersionSuffix)' != ''" />
+	</ItemGroup>
+
+	<!--
+	Don't make changes to this group.
+	This sets the GitHub Workflow Run Number environment variable if it doesn't exist.
+	This is here because local builds shouldn't break or be faulty because of an unset env var.
+	-->
+	<PropertyGroup>
+		<GITHUB_RUN_NUMBER Condition="'$(GITHUB_RUN_NUMBER)' == ''">0</GITHUB_RUN_NUMBER>
+	</PropertyGroup>
+
+	<!-- Don't make changes to this group. Everything is determined from data above. -->
+	<PropertyGroup>
+		<AssemblyVersion>$(SemVerMajor).0.0.0</AssemblyVersion>
+		<FileVersion>$(VersionPrefix).$(GITHUB_RUN_NUMBER)</FileVersion>
+	</PropertyGroup>
+</Project>

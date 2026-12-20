@@ -1,7 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-
 		<!-- Basic Properties -->
 		<OutputType>WinExe</OutputType>
 		<TargetFramework>net10.0</TargetFramework>
@@ -25,18 +24,7 @@
 		<NeutralLanguage>en-US</NeutralLanguage>
 		<PackageLicenseFile>..\..\LICENSE.txt</PackageLicenseFile>
 
-		<!-- Used for the actual versioning and Parcel as well -->
-		<Version>3.0.0-dev</Version>
-
-		<!--
-		Used internally only, for quick Reflection-free version checks
-		The last number refers to "revision":
-		- 0 if stable
-		- 1 if beta/dev/alpha
-		-->
-		<AssemblyVersion>3.0.0.1</AssemblyVersion>
 		<Platforms>AnyCPU;ARM32;ARM64;x64;x86</Platforms>
-
 	</PropertyGroup>
 
 
@@ -108,32 +96,32 @@
 	<ItemGroup>
 
 		<!-- Avalonia Base Packages -->
-		<PackageReference Include="Avalonia" Version="11.3.13" />
-		<PackageReference Include="Avalonia.Desktop" Version="11.3.13" />
-		<PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.13" />
-		<PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.13" />
+		<PackageReference Include="Avalonia" />
+		<PackageReference Include="Avalonia.Desktop" />
+		<PackageReference Include="Avalonia.Themes.Fluent" />
+		<PackageReference Include="Avalonia.Fonts.Inter" />
 
 		<!-- Condition below is needed to remove Avalonia.Diagnostics package from build output in Release configuration. -->
-		<PackageReference Include="Avalonia.Diagnostics" Version="11.3.13">
+		<PackageReference Include="Avalonia.Diagnostics">
 			<IncludeAssets Condition="'$(Configuration)' != 'Debug'">None</IncludeAssets>
 			<PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
 		</PackageReference>
 
 		<!-- Condition below is needed to remove Avalonia Accelerate's Diagnostics from build output in Release configuration. -->
-		<PackageReference Condition="'$(Configuration)' == 'Debug'" Include="AvaloniaUI.DiagnosticsSupport" Version="2.1.1" />
+		<PackageReference Condition="'$(Configuration)' == 'Debug'" Include="AvaloniaUI.DiagnosticsSupport" />
 
 		<!-- Third-Party packages for Avalonia -->
-		<PackageReference Include="ColorTextBlock.Avalonia" Version="11.0.3" />
-		<PackageReference Include="Markdown.Avalonia" Version="11.0.3" />
+		<PackageReference Include="ColorTextBlock.Avalonia" />
+		<PackageReference Include="Markdown.Avalonia" />
 
 		<!-- Community Toolkit for MVVM -->
-		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+		<PackageReference Include="CommunityToolkit.Mvvm" />
 
 		<!-- Data and Others -->
-		<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.9" />
-		<PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.9" />
-		<PackageReference Include="Octokit" Version="14.0.0" />
-		<PackageReference Include="Tmds.DBus.Protocol" Version="0.92.0" />
+		<PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+		<PackageReference Include="Microsoft.Extensions.Hosting" />
+		<PackageReference Include="Octokit" />
+		<PackageReference Include="Tmds.DBus.Protocol" />
 
 	</ItemGroup>
 

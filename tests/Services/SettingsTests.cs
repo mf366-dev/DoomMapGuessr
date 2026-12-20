@@ -4,7 +4,5 @@
 [TestClass]
 public class SettingsTests
 {
-
 	// todo: add tests
-
 }
