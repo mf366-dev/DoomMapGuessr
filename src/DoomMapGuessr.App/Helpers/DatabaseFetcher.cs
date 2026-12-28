@@ -23,7 +23,7 @@ public static class DatabaseFetcher
         string url,
         CancellationToken token
     ) =>
-        await client.GetAsync(url, HttpCompletionOption.ResponseContentRead, token);
+        await client.GetAsync(url, HttpCompletionOption.ResponseContentRead, token).ConfigureAwait(false);
 
     /// <summary>
     /// Fetches the database as a <see cref="Stream" />.
@@ -35,7 +35,7 @@ public static class DatabaseFetcher
         string url,
         CancellationToken token
     ) =>
-        await client.GetStreamAsync(url, token);
+        await client.GetStreamAsync(url, token).ConfigureAwait(false);
 
     /// <summary>
     /// Fetches the database as a bytearray.
@@ -47,7 +47,7 @@ public static class DatabaseFetcher
         string url,
         CancellationToken token
     ) =>
-        await client.GetByteArrayAsync(url, token);
+        await client.GetByteArrayAsync(url, token).ConfigureAwait(false);
 
     /// <summary>
     /// Fetches the database as a string.
@@ -59,5 +59,5 @@ public static class DatabaseFetcher
         string url,
         CancellationToken token
     ) =>
-        await client.GetStringAsync(url, token);
+        await client.GetStringAsync(url, token).ConfigureAwait(false);
 }

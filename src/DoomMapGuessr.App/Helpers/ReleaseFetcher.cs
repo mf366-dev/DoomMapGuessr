@@ -24,7 +24,7 @@ public static class ReleaseFetcher
         string repo,
         string tag
     ) =>
-        await client.Repository.Release.Get(owner, repo, tag);
+        await client.Repository.Release.Get(owner, repo, tag).ConfigureAwait(false);
 
     /// <summary>
     /// Fetches the latest release from a repository.
@@ -48,5 +48,5 @@ public static class ReleaseFetcher
         string owner,
         string repo
     ) =>
-        await client.Repository.Release.GetLatest(owner, repo);
+        await client.Repository.Release.GetLatest(owner, repo).ConfigureAwait(false);
 }

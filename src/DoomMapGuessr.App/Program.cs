@@ -25,6 +25,7 @@ using Avalonia;
 
 using DoomMapGuessr.Data.Connection;
 using DoomMapGuessr.Helpers;
+using DoomMapGuessr.Models;
 using DoomMapGuessr.Services;
 using DoomMapGuessr.Services.Cache;
 using DoomMapGuessr.Services.Cache.Abstractions;
@@ -204,7 +205,7 @@ internal sealed class Program
 
 		PrepareApplicationSettingsInternally(settings);
 
-		await settings.SaveAsync();
+		await settings.SaveAsync().ConfigureAwait(false);
 	}
 
 	private static async Task<DatabaseFetchResult> DownloadSqliteDatabase_CheckPeriodicallyAsync(string? dbSourceOverride, string? doluSourceOverride, bool cacheExists, long dateOfLastCheck, long tickDifference)
@@ -215,26 +216,26 @@ internal sealed class Program
 		try
 		{
 			string doluSource = doluSourceOverride ?? DB_DOLU_URL;
-			string doluString = (await DatabaseFetcher.FetchStringAsync(doluSource, default)).Trim();
+			string doluString = (await DatabaseFetcher.FetchStringAsync(doluSource, default).ConfigureAwait(false)).Trim();
 			long dateOfLastDatabaseUpdate = Int64.Parse(doluString);
 
 			if ((dateOfLastDatabaseUpdate - dateOfLastCheck) < tickDifference && cacheExists)
 				throw new DummyException("Use cached database instead");
 
 			string dbSource = dbSourceOverride ?? DB_URL;
-			byte[] databaseBytes = await DatabaseFetcher.FetchBytesAsync(dbSource, default);
-			await cache.SetAsync(CACHED_DB_ENTRYNAME, databaseBytes, CacheTarget.Persistent);
+			byte[] databaseBytes = await DatabaseFetcher.FetchBytesAsync(dbSource, default).ConfigureAwait(false);
+			await cache.SetAsync(CACHED_DB_ENTRYNAME, databaseBytes, CacheTarget.Persistent).ConfigureAwait(false);
 			settings.Set("Database.DateOfLastCheck", DateTime.UtcNow.Ticks);
 
-			await settings.SaveAsync();
+			await settings.SaveAsync().ConfigureAwait(false);
 		}
 		catch (Exception ex) when (ex is HttpRequestException or OverflowException or FormatException or DummyException)
 		{
 			settings.Set("Database.DateOfLastCheck", DateTime.UtcNow.Ticks);
 
-			await settings.SaveAsync();
+			await settings.SaveAsync().ConfigureAwait(false);
 
-			if (await cache.GetBytesAsync(CACHED_DB_ENTRYNAME) is null)
+			if (await cache.GetBytesAsync(CACHED_DB_ENTRYNAME).ConfigureAwait(false) is null)
 				return DatabaseFetchResult.CheckErrorNoCache; // critical error
 		}
 
@@ -251,7 +252,7 @@ internal sealed class Program
 		bool databaseCacheExists = cache.Exists(CACHED_DB_ENTRYNAME);
 
 		// at least 1 tick of difference
-		return await DownloadSqliteDatabase_CheckPeriodicallyAsync(dbSourceOverride, doluSourceOverride, databaseCacheExists, dateOfLastCheck, 1);
+		return await DownloadSqliteDatabase_CheckPeriodicallyAsync(dbSourceOverride, doluSourceOverride, databaseCacheExists, dateOfLastCheck, 1).ConfigureAwait(false);
 	}
 
 	/// <summary>
@@ -269,7 +270,7 @@ internal sealed class Program
 	)
 	{
 		// DoomMapGuessr [DbZeroSource] [DoluZeroSource]
-		await PrepareRequirementsAsync(args);
+		await PrepareRequirementsAsync(args).ConfigureAwait(false);
 
 		BuildAvaloniaApp()
 #if DEBUG
@@ -290,7 +291,7 @@ internal sealed class Program
 	private static async Task PrepareDependencyInjectionAsync(string[] args)
 	{
 		Host = CreateHostBuilder(args).Build();
-		await Host.StartAsync();
+		await Host.StartAsync().ConfigureAwait(false);
 		ApplicationServices.Root = Host.Services;
 	}
 
@@ -298,7 +299,7 @@ internal sealed class Program
 	{
 		// Host and DI
 		PrepareDependencyInjection(args);
-		ApplicationServices.VersionInfo = new(Assembly.GetExecutingAssembly());
+		ApplicationServices.VersionInfo = new ApplicationVersioningInformation(Assembly.GetExecutingAssembly());
 
 		PrepareApplicationSettings(ApplicationServices.Get<ISettingsService>());
 
@@ -310,13 +311,13 @@ internal sealed class Program
 	public static async Task PrepareRequirementsAsync(string[] args)
 	{
 		// Host and DI
-		await PrepareDependencyInjectionAsync(args);
+		await PrepareDependencyInjectionAsync(args).ConfigureAwait(false);
 		ApplicationServices.VersionInfo = new(Assembly.GetExecutingAssembly());
 
-		await PrepareApplicationSettingsAsync(ApplicationServices.Get<ISettingsService>());
+		await PrepareApplicationSettingsAsync(ApplicationServices.Get<ISettingsService>()).ConfigureAwait(false);
 
 		// Fetch latest release
 		if (ApplicationServices.Get<ISettingsService>().GetBoolean("Update.Check"))
-			ApplicationServices.SavedRelease = await ReleaseFetcher.FetchLatestAsync("mf366-dev", "DoomMapGuessr");
+			ApplicationServices.SavedRelease = await ReleaseFetcher.FetchLatestAsync("mf366-dev", "DoomMapGuessr").ConfigureAwait(false);
 	}
 }

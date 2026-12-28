@@ -38,8 +38,10 @@ internal sealed class App : Application
     public override void OnFrameworkInitializationCompleted()
     {
         #region Design Mode Setup
+
         if (Design.IsDesignMode)
             Program.PrepareRequirements([]);
+
         #endregion
 
         // Theme

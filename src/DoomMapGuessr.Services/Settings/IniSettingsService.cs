@@ -79,7 +79,7 @@ public sealed class IniSettingsService(
 		if (!disposedValue)
 		{
 
-			await SaveAsync();
+			await SaveAsync().ConfigureAwait(false);
 
 			actualIni = null;
 			stringifiedData = String.Empty;
@@ -90,7 +90,7 @@ public sealed class IniSettingsService(
 
 		GC.SuppressFinalize(this);
 
-		await ValueTask.CompletedTask;
+		await ValueTask.CompletedTask.ConfigureAwait(false);
 
 	}
 
@@ -250,7 +250,7 @@ public sealed class IniSettingsService(
 
 		string? contents = actualIni.ToString(new DefaultIniDataFormatter(defaultConfiguration));
 
-		await File.WriteAllTextAsync(pathToSettings, contents);
+		await File.WriteAllTextAsync(pathToSettings, contents).ConfigureAwait(false);
 
 	}
 

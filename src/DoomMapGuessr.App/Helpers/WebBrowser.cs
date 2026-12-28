@@ -53,7 +53,7 @@ public static class WebBrowser
                 UseShellExecute = true
             };
 
-            return await Task.Run(() => Process.Start(psi));
+            return await Task.Run(() => Process.Start(psi)).ConfigureAwait(false);
         }
         catch
         {

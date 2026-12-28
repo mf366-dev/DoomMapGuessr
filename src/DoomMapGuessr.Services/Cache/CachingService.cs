@@ -241,12 +241,12 @@ namespace DoomMapGuessr.Services.Cache;
             string pathToTempFile = Path.Join(TemporaryCacheDirectory.FullName, key);
 
             if (File.Exists(pathToTempFile))
-                return await File.ReadAllBytesAsync(pathToTempFile);
+                return await File.ReadAllBytesAsync(pathToTempFile).ConfigureAwait(false);
 
             string pathToPersistentFile = Path.Join(PersistentCacheDirectory.FullName, key);
 
             return File.Exists(pathToPersistentFile)
-                       ? await File.ReadAllBytesAsync(pathToPersistentFile)
+                       ? await File.ReadAllBytesAsync(pathToPersistentFile).ConfigureAwait(false)
                        : null;
 
         }
@@ -263,12 +263,12 @@ namespace DoomMapGuessr.Services.Cache;
             string pathToTempFile = Path.Join(TemporaryCacheDirectory.FullName, key);
 
             if (File.Exists(pathToTempFile))
-                return await File.ReadAllTextAsync(pathToTempFile);
+                return await File.ReadAllTextAsync(pathToTempFile).ConfigureAwait(false);
 
             string pathToPersistentFile = Path.Join(PersistentCacheDirectory.FullName, key);
 
             return File.Exists(pathToPersistentFile)
-                       ? await File.ReadAllTextAsync(pathToPersistentFile)
+                       ? await File.ReadAllTextAsync(pathToPersistentFile).ConfigureAwait(false)
                        : null;
 
         }
@@ -289,17 +289,17 @@ namespace DoomMapGuessr.Services.Cache;
                     {
 
                         case string str:
-                            await File.WriteAllTextAsync(Path.Join(TemporaryCacheDirectory.FullName, key), str);
+                            await File.WriteAllTextAsync(Path.Join(TemporaryCacheDirectory.FullName, key), str).ConfigureAwait(false);
 
                             return;
 
                         case byte[] bytes:
-                            await File.WriteAllBytesAsync(Path.Join(TemporaryCacheDirectory.FullName, key), bytes);
+                            await File.WriteAllBytesAsync(Path.Join(TemporaryCacheDirectory.FullName, key), bytes).ConfigureAwait(false);
 
                             return;
 
                         case StringReader reader:
-                            await File.WriteAllTextAsync(Path.Join(TemporaryCacheDirectory.FullName, key), await reader.ReadToEndAsync());
+                            await File.WriteAllTextAsync(Path.Join(TemporaryCacheDirectory.FullName, key), await reader.ReadToEndAsync().ConfigureAwait(false)).ConfigureAwait(false);
 
                             return;
 
@@ -313,17 +313,17 @@ namespace DoomMapGuessr.Services.Cache;
                     {
 
                         case string str:
-                            await File.WriteAllTextAsync(Path.Join(PersistentCacheDirectory.FullName, key), str);
+                            await File.WriteAllTextAsync(Path.Join(PersistentCacheDirectory.FullName, key), str).ConfigureAwait(false);
 
                             return;
 
                         case byte[] bytes:
-                            await File.WriteAllBytesAsync(Path.Join(PersistentCacheDirectory.FullName, key), bytes);
+                            await File.WriteAllBytesAsync(Path.Join(PersistentCacheDirectory.FullName, key), bytes).ConfigureAwait(false);
 
                             return;
 
                         case StringReader reader:
-                            await File.WriteAllTextAsync(Path.Join(PersistentCacheDirectory.FullName, key), await reader.ReadToEndAsync());
+                            await File.WriteAllTextAsync(Path.Join(PersistentCacheDirectory.FullName, key), await reader.ReadToEndAsync().ConfigureAwait(false)).ConfigureAwait(false);
 
                             return;
 
