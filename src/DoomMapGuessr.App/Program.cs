@@ -19,6 +19,7 @@ using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Reflection;
+using System.Threading;
 using System.Threading.Tasks;
 
 using Avalonia;
@@ -38,286 +39,302 @@ using Microsoft.Extensions.Hosting;
 
 namespace DoomMapGuessr;
 
+#pragma warning disable CA1515
+// ReSharper disable once ConvertToStaticClass
+public sealed class Program
 
-internal sealed class Program
 {
-	private Program() { }
-
-	private const string TRUE = "1";
-	private const string FALSE = "0";
+    private const string TRUE = "1";
 
-	private const string DB_URL = "https://raw.githubusercontent.com/MF366-Coding/DoomMapGuessr/refs/heads/main/data/MAPDAT4.db";
-	private const string DB_DOLU_URL = "https://raw.githubusercontent.com/MF366-Coding/DoomMapGuessr/refs/heads/main/data/MAPDAT4.dolu";
-	private const string CACHED_DB_ENTRYNAME = "__0";
+    private const string FALSE = "0";
 
-	public static IHost Host { get; private set; } = null!;
+    private const string DB_URL = "https://raw.githubusercontent.com/MF366-Coding/DoomMapGuessr/refs/heads/main/data/MAPDAT4.db";
 
-	public static string AppDataDirectory =>
-		Path.Join(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "dev.mf366.doommapguessr");
+    private const string DB_DOLU_URL = "https://raw.githubusercontent.com/MF366-Coding/DoomMapGuessr/refs/heads/main/data/MAPDAT4.dolu";
 
-	// Avalonia configuration, don't remove; also used by visual designer.
-	public static AppBuilder BuildAvaloniaApp() =>
-		AppBuilder.Configure<App>()
-				  .UsePlatformDetect()
-				  .WithInterFont()
-				  .LogToTrace();
+    private const string CACHED_DB_ENTRYNAME = "__0";
 
-	public static IHostBuilder CreateHostBuilder(
-		string[] args
-	) =>
-		Microsoft.Extensions.Hosting.Host.CreateDefaultBuilder(args)
-		.ConfigureServices((
-				ctx,
-				services
-			) =>
-			{
-				services.AddSingleton<ISettingsService>(
-					_ => new IniSettingsService(Path.Join(AppDataDirectory, "config.ini"))
-				);
+    public static IHost Host { get; private set; } = null!;
 
-				services.AddSingleton<IFullCachingService>(_ => new CachingService(Path.Join(AppDataDirectory, "AppCache")));
+    public static string AppDataDirectory => Path.Join(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "dev.mf366.doommapguessr");
 
-				services.AddSingleton<MainWindowViewModel>();
-				services.AddSingleton<HomePageViewModel>();
-				services.AddSingleton<ClassicModeViewModel>();
-				services.AddSingleton<PrecisionModeViewModel>();
-				services.AddSingleton<AchievementsUnlockablesViewModel>();
-				services.AddSingleton<SettingsPageViewModel>();
+    // Avalonia configuration, don't remove; also used by visual designer.
+    public static AppBuilder BuildAvaloniaApp() =>
+        AppBuilder.Configure<App>()
+                  .UsePlatformDetect()
+                  .WithInterFont()
+                  .LogToTrace();
 
-				services.AddSingleton<SqLiteConnectionFactory>();
+    public static IHostBuilder CreateHostBuilder(string[] args) =>
+        Microsoft.Extensions.Hosting.Host.CreateDefaultBuilder(args)
+                 .ConfigureServices((
+                                        ctx,
+                                        services
+                                    ) =>
+                                    {
+                                        services.AddSingleton<ISettingsService>(_ => new IniSettingsService(Path.Join(AppDataDirectory, "config.ini")));
 
-				// MainWindowViewModel is both the view model and the navigation service
-				services.AddSingleton<INavigationService>(s => s.GetRequiredService<MainWindowViewModel>());
-			}
-		);
+                                        services.AddSingleton<IFullCachingService>(_ => new CachingService(Path.Join(AppDataDirectory, "AppCache")));
 
-	private static void PrepareApplicationSettingsInternally(ISettingsService settings)
-	{
-		#region Language Settings
+                                        services.AddSingleton<MainWindowViewModel>();
+                                        services.AddSingleton<HomePageViewModel>();
+                                        services.AddSingleton<ClassicModeViewModel>();
+                                        services.AddSingleton<PrecisionModeViewModel>();
+                                        services.AddSingleton<AchievementsUnlockablesViewModel>();
+                                        services.AddSingleton<SettingsPageViewModel>();
 
-		if (!settings.Contains("Language.?"))
-			settings.Set<string?>("Language.*", null);
+                                        services.AddSingleton<SqLiteConnectionFactory>();
 
-		if (!settings.Contains("Language.Culture") ||
-			!CultureInfo.GetCultures(CultureTypes.AllCultures)
-				.Any(
-					c => String.Equals(settings.GetString("Language.Culture"),
-						c.Name,
-						StringComparison.OrdinalIgnoreCase)
-				)
-			)
-		{
-			settings.Set(
-				"Language.Culture",
-				App.AllowedCultures.Contains(App.SystemCulture.Name, StringComparer.OrdinalIgnoreCase)
-					? App.SystemCulture.Name
-					: App.AllowedCultures[0]
-			);
-		}
+                                        // MainWindowViewModel is both the view model and the navigation service
+                                        services.AddSingleton<INavigationService>(s => s.GetRequiredService<MainWindowViewModel>());
+                                    }
+                 );
 
-		#endregion
+    private static void PrepareApplicationSettingsInternally(ISettingsService settings)
+    {
 
-		#region GUI Settings
+        #region Language Settings
 
-		if (!settings.Contains("GUI.?"))
-			settings.Set<string?>("GUI.*", null);
+        if (!settings.Contains("Language.?"))
+            settings.Set<string?>("Language.*", null);
 
-		string? followSystem = settings.GetString("GUI.FollowSystem");
+        if (!settings.Contains("Language.Culture") ||
+            !CultureInfo.GetCultures(CultureTypes.AllCultures)
+                        .Any(c => String.Equals(
+                                 settings.GetString("Language.Culture"),
+                                 c.Name,
+                                 StringComparison.OrdinalIgnoreCase
+                             )
+                        )
+           )
+        {
+            settings.Set(
+                "Language.Culture",
+                App.AllowedCultures.Contains(App.SystemCulture.Name, StringComparer.OrdinalIgnoreCase)
+                    ? App.SystemCulture.Name
+                    : App.AllowedCultures[0]
+            );
+        }
 
-		if (!settings.Contains("GUI.FollowSystem") || (followSystem != FALSE && followSystem != TRUE))
-			settings.Set("GUI.FollowSystem", 1);
+        #endregion
 
-		string? darkTheme = settings.GetString("GUI.DarkTheme");
+        #region GUI Settings
 
-		if (!settings.Contains("GUI.DarkTheme") || (darkTheme != FALSE && darkTheme != TRUE))
-			settings.Set("GUI.DarkTheme", 1);
+        if (!settings.Contains("GUI.?"))
+            settings.Set<string?>("GUI.*", null);
 
-		string? blurEffects = settings.GetString("GUI.BlurEffects");
+        string? followSystem = settings.GetString("GUI.FollowSystem");
 
-		if (!settings.Contains("GUI.BlurEffects") || (blurEffects != FALSE && blurEffects != TRUE))
-			settings.Set("GUI.BlurEffects", 1);
+        if (!settings.Contains("GUI.FollowSystem") || (followSystem != FALSE && followSystem != TRUE))
+            settings.Set("GUI.FollowSystem", 1);
 
-		#endregion
+        string? darkTheme = settings.GetString("GUI.DarkTheme");
 
-		#region Database Settings
+        if (!settings.Contains("GUI.DarkTheme") || (darkTheme != FALSE && darkTheme != TRUE))
+            settings.Set("GUI.DarkTheme", 1);
 
-		if (!settings.Contains("Database.?"))
-			settings.Set<string?>("Database.*", null);
+        string? blurEffects = settings.GetString("GUI.BlurEffects");
 
-		if (!settings.Contains("Database.DateOfLastCheck") || settings.GetInt64("Database.DateOfLastCheck") == -1)
-			settings.Set("Database.DateOfLastCheck", new DateTime(0, DateTimeKind.Utc).Ticks.ToString());
+        if (!settings.Contains("GUI.BlurEffects") || (blurEffects != FALSE && blurEffects != TRUE))
+            settings.Set("GUI.BlurEffects", 1);
 
-		#endregion
+        #endregion
 
-		#region Screenshot Settings
+        #region Database Settings
 
-		if (!settings.Contains("Screenshots.?"))
-			settings.Set<string?>("Screenshots.*", null);
+        if (!settings.Contains("Database.?"))
+            settings.Set<string?>("Database.*", null);
 
-		int aspectRatio = settings.GetInt32("Screenshots.AspectRatio");
+        if (!settings.Contains("Database.DateOfLastCheck") || settings.GetInt64("Database.DateOfLastCheck") == -1)
+            settings.Set("Database.DateOfLastCheck", new DateTime(0, DateTimeKind.Utc).Ticks.ToString(CultureInfo.InvariantCulture));
 
-		if (!settings.Contains("Screenshots.AspectRatio") || aspectRatio < 0 || aspectRatio > 3)
-			settings.Set("Screenshots.AspectRatio", 0);
+        #endregion
 
-		int colorBlindness = settings.GetInt32("Screenshots.ColorBlindness");
+        #region Screenshot Settings
 
-		if (!settings.Contains("Screenshots.ColorBlindness") || colorBlindness < 0 || colorBlindness > 4)
-			settings.Set("Screenshots.ColorBlindness", 0);
+        if (!settings.Contains("Screenshots.?"))
+            settings.Set<string?>("Screenshots.*", null);
 
-		string? blistIsWlist = settings.GetString("Screenshots.BlacklistIsWhitelist");
+        int aspectRatio = settings.GetInt32("Screenshots.AspectRatio");
 
-		if (!settings.Contains("Screenshots.BlacklistIsWhitelist") || (blistIsWlist != TRUE && blistIsWlist != FALSE))
-			settings.Set("Screenshots.BlacklistIsWhitelist", false); // 1 for always check, 0 for never check
+        if (!settings.Contains("Screenshots.AspectRatio") || aspectRatio < 0 || aspectRatio > 3)
+            settings.Set("Screenshots.AspectRatio", 0);
 
-		#endregion
+        int colorBlindness = settings.GetInt32("Screenshots.ColorBlindness");
 
-		#region Update Settings
+        if (!settings.Contains("Screenshots.ColorBlindness") || colorBlindness < 0 || colorBlindness > 4)
+            settings.Set("Screenshots.ColorBlindness", 0);
 
-		if (!settings.Contains("Update.?"))
-			settings.Set<string?>("Update.*", null);
+        string? blacklistIsWhitelist = settings.GetString("Screenshots.BlacklistIsWhitelist");
 
-		string? checkUpd = settings.GetString("Update.Check");
+        if (!settings.Contains("Screenshots.BlacklistIsWhitelist") || (blacklistIsWhitelist != TRUE && blacklistIsWhitelist != FALSE))
+            settings.Set("Screenshots.BlacklistIsWhitelist", false); // 1 for always check, 0 for never check
 
-		if (!settings.Contains("Update.Check") || (checkUpd != TRUE && checkUpd != FALSE))
-			settings.Set("Update.Check", 1); // 1 for always check, 0 for never check
+        #endregion
 
-		#endregion
-	}
+        #region Update Settings
 
-	public static void PrepareApplicationSettings(
-		ISettingsService settings
-	)
-	{
-		if (settings is IniSettingsService { IsIniParsed: false } ini)
-			ini.Load().Parse();
+        if (!settings.Contains("Update.?"))
+            settings.Set<string?>("Update.*", null);
 
-		PrepareApplicationSettingsInternally(settings);
+        string? checkUpd = settings.GetString("Update.Check");
 
-		settings.Save();
-	}
+        if (!settings.Contains("Update.Check") || (checkUpd != TRUE && checkUpd != FALSE))
+            settings.Set("Update.Check", 1); // 1 for always check, 0 for never check
 
-	private static async Task PrepareApplicationSettingsAsync(
-		ISettingsService settings
-	)
-	{
-		if (settings is IniSettingsService { IsIniParsed: false } ini)
-			ini.Load().Parse();
+        #endregion
 
-		PrepareApplicationSettingsInternally(settings);
+    }
 
-		await settings.SaveAsync().ConfigureAwait(false);
-	}
+    public static void PrepareApplicationSettings(ISettingsService settings)
+    {
+        switch (settings)
+        {
+            case null:
+                throw new ArgumentNullException(nameof(settings), "Settings service cannot be null.");
 
-	private static async Task<DatabaseFetchResult> DownloadSqliteDatabase_CheckPeriodicallyAsync(string? dbSourceOverride, string? doluSourceOverride, bool cacheExists, long dateOfLastCheck, long tickDifference)
-	{
-		var settings = ApplicationServices.Get<ISettingsService>();
-		var cache = ApplicationServices.Get<IFullCachingService>();
+            case IniSettingsService { IsIniParsed: false } ini:
+                ini.Load().Parse();
 
-		try
-		{
-			string doluSource = doluSourceOverride ?? DB_DOLU_URL;
-			string doluString = (await DatabaseFetcher.FetchStringAsync(doluSource, default).ConfigureAwait(false)).Trim();
-			long dateOfLastDatabaseUpdate = Int64.Parse(doluString);
+                break;
+        }
 
-			if ((dateOfLastDatabaseUpdate - dateOfLastCheck) < tickDifference && cacheExists)
-				throw new DummyException("Use cached database instead");
+        PrepareApplicationSettingsInternally(settings);
 
-			string dbSource = dbSourceOverride ?? DB_URL;
-			byte[] databaseBytes = await DatabaseFetcher.FetchBytesAsync(dbSource, default).ConfigureAwait(false);
-			await cache.SetAsync(CACHED_DB_ENTRYNAME, databaseBytes, CacheTarget.Persistent).ConfigureAwait(false);
-			settings.Set("Database.DateOfLastCheck", DateTime.UtcNow.Ticks);
+        settings.Save();
+    }
 
-			await settings.SaveAsync().ConfigureAwait(false);
-		}
-		catch (Exception ex) when (ex is HttpRequestException or OverflowException or FormatException or DummyException)
-		{
-			settings.Set("Database.DateOfLastCheck", DateTime.UtcNow.Ticks);
+    private static async Task PrepareApplicationSettingsAsync(ISettingsService settings)
+    {
+        if (settings is IniSettingsService { IsIniParsed: false } ini)
+            ini.Load().Parse();
 
-			await settings.SaveAsync().ConfigureAwait(false);
+        PrepareApplicationSettingsInternally(settings);
+
+        await settings.SaveAsync().ConfigureAwait(false);
+    }
+
+    private static async Task<DatabaseFetchResult> DownloadSqliteDatabase_CheckPeriodicallyAsync(
+        string? dbSourceOverride,
+        string? doluSourceOverride,
+        bool cacheExists,
+        long dateOfLastCheck,
+        long tickDifference
+    )
+    {
+        ISettingsService settings = ApplicationServices.Get<ISettingsService>();
+        IFullCachingService cache = ApplicationServices.Get<IFullCachingService>();
 
-			if (await cache.GetBytesAsync(CACHED_DB_ENTRYNAME).ConfigureAwait(false) is null)
-				return DatabaseFetchResult.CheckErrorNoCache; // critical error
-		}
-
-		return DatabaseFetchResult.CheckAndCache;
-	}
-
-
-	public static async Task<DatabaseFetchResult> DownloadSqliteDatabaseAsync(string? dbSourceOverride = null, string? doluSourceOverride = null)
-	{
-		var settings = ApplicationServices.Get<ISettingsService>();
-		var cache = ApplicationServices.Get<IFullCachingService>();
-
-		long dateOfLastCheck = settings.GetInt64("Database.DateOfLastCheck");
-		bool databaseCacheExists = cache.Exists(CACHED_DB_ENTRYNAME);
-
-		// at least 1 tick of difference
-		return await DownloadSqliteDatabase_CheckPeriodicallyAsync(dbSourceOverride, doluSourceOverride, databaseCacheExists, dateOfLastCheck, 1).ConfigureAwait(false);
-	}
-
-	/// <summary>
-	/// DoomMapGuessr entry point.
-	/// </summary>
-	/// <param name="args">Commandline arguments</param>
-	/// <remarks>
-	/// Initialization code. Don't use any Avalonia, third-party APIs or any
-	/// SynchronizationContext-reliant code before AppMain is called: things aren't initialized
-	/// yet and stuff might break.
-	/// </remarks>
-	[STAThread]
-	public static async Task<int> Main(
-		string[] args
-	)
-	{
-		// DoomMapGuessr [DbZeroSource] [DoluZeroSource]
-		await PrepareRequirementsAsync(args).ConfigureAwait(false);
-
-		BuildAvaloniaApp()
-#if DEBUG
-			.WithDeveloperTools()
-#endif
-			.StartWithClassicDesktopLifetime(args);
-
-		return 0;
-	}
-
-	private static void PrepareDependencyInjection(string[] args)
-	{
-		Host = CreateHostBuilder(args).Build();
-		Host.Start();
-		ApplicationServices.Root = Host.Services;
-	}
-
-	private static async Task PrepareDependencyInjectionAsync(string[] args)
-	{
-		Host = CreateHostBuilder(args).Build();
-		await Host.StartAsync().ConfigureAwait(false);
-		ApplicationServices.Root = Host.Services;
-	}
-
-	public static void PrepareRequirements(string[] args)
-	{
-		// Host and DI
-		PrepareDependencyInjection(args);
-		ApplicationServices.VersionInfo = new ApplicationVersioningInformation(Assembly.GetExecutingAssembly());
-
-		PrepareApplicationSettings(ApplicationServices.Get<ISettingsService>());
-
-		// Fetch latest release
-		if (ApplicationServices.Get<ISettingsService>().GetBoolean("Update.Check"))
-			ApplicationServices.SavedRelease = ReleaseFetcher.FetchLatest("mf366-dev", "DoomMapGuessr");
-	}
-
-	public static async Task PrepareRequirementsAsync(string[] args)
-	{
-		// Host and DI
-		await PrepareDependencyInjectionAsync(args).ConfigureAwait(false);
-		ApplicationServices.VersionInfo = new(Assembly.GetExecutingAssembly());
-
-		await PrepareApplicationSettingsAsync(ApplicationServices.Get<ISettingsService>()).ConfigureAwait(false);
-
-		// Fetch latest release
-		if (ApplicationServices.Get<ISettingsService>().GetBoolean("Update.Check"))
-			ApplicationServices.SavedRelease = await ReleaseFetcher.FetchLatestAsync("mf366-dev", "DoomMapGuessr").ConfigureAwait(false);
-	}
+        try
+        {
+            string doluSource = doluSourceOverride ?? DB_DOLU_URL;
+            string doluString = (await DatabaseFetcher.FetchStringAsync(doluSource, CancellationToken.None).ConfigureAwait(false)).Trim();
+            long dateOfLastDatabaseUpdate = Int64.Parse(doluString, CultureInfo.InvariantCulture);
+
+            if ((dateOfLastDatabaseUpdate - dateOfLastCheck) < tickDifference && cacheExists)
+                throw new DummyException("Use cached database instead");
+
+            string dbSource = dbSourceOverride ?? DB_URL;
+            byte[] databaseBytes = await DatabaseFetcher.FetchBytesAsync(dbSource, CancellationToken.None).ConfigureAwait(false);
+            await cache.SetAsync(CACHED_DB_ENTRYNAME, databaseBytes, CacheTarget.Persistent).ConfigureAwait(false);
+            settings.Set("Database.DateOfLastCheck", DateTime.UtcNow.Ticks);
+
+            await settings.SaveAsync().ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or OverflowException or FormatException or DummyException)
+        {
+            settings.Set("Database.DateOfLastCheck", DateTime.UtcNow.Ticks);
+
+            await settings.SaveAsync().ConfigureAwait(false);
+
+            if (await cache.GetBytesAsync(CACHED_DB_ENTRYNAME).ConfigureAwait(false) is null)
+                return DatabaseFetchResult.CheckErrorNoCache; // critical error
+        }
+
+        return DatabaseFetchResult.CheckAndCache;
+    }
+
+    public static async Task<DatabaseFetchResult> DownloadSqliteDatabaseAsync(string? dbSourceOverride = null, string? doluSourceOverride = null)
+    {
+        ISettingsService settings = ApplicationServices.Get<ISettingsService>();
+        IFullCachingService cache = ApplicationServices.Get<IFullCachingService>();
+
+        long dateOfLastCheck = settings.GetInt64("Database.DateOfLastCheck");
+        bool databaseCacheExists = cache.Exists(CACHED_DB_ENTRYNAME);
+
+        // at least 1 tick of difference
+        return await DownloadSqliteDatabase_CheckPeriodicallyAsync(
+                       dbSourceOverride,
+                       doluSourceOverride,
+                       databaseCacheExists,
+                       dateOfLastCheck,
+                       1
+                   )
+                   .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// DoomMapGuessr entry point.
+    /// </summary>
+    /// <param name="args">Commandline arguments</param>
+    /// <remarks>
+    /// Initialization code. Don't use any Avalonia, third-party APIs or any
+    /// SynchronizationContext-reliant code before AppMain is called: things aren't initialized
+    /// yet and stuff might break.
+    /// </remarks>
+    [STAThread]
+    public static async Task<int> Main(string[] args)
+    {
+        // DoomMapGuessr [DbZeroSource] [DoluZeroSource]
+        await PrepareRequirementsAsync(args).ConfigureAwait(false);
+
+        BuildAvaloniaApp()
+            #if DEBUG
+            .WithDeveloperTools()
+            #endif
+            .StartWithClassicDesktopLifetime(args);
+
+        return 0;
+    }
+
+    private static void PrepareDependencyInjection(string[] args)
+    {
+        Host = CreateHostBuilder(args).Build();
+        Host.Start();
+        ApplicationServices.Root = Host.Services;
+    }
+
+    private static async Task PrepareDependencyInjectionAsync(string[] args)
+    {
+        Host = CreateHostBuilder(args).Build();
+        await Host.StartAsync().ConfigureAwait(false);
+        ApplicationServices.Root = Host.Services;
+    }
+
+    public static void PrepareRequirements(string[] args)
+    {
+        // Host and DI
+        PrepareDependencyInjection(args);
+        ApplicationServices.VersionInfo = new ApplicationVersioningInformation(Assembly.GetExecutingAssembly());
+
+        PrepareApplicationSettings(ApplicationServices.Get<ISettingsService>());
+
+        // Fetch latest release
+        if (ApplicationServices.Get<ISettingsService>().GetBoolean("Update.Check"))
+            ApplicationServices.SavedRelease = ReleaseFetcher.FetchLatest("mf366-dev", "DoomMapGuessr");
+    }
+
+    public static async Task PrepareRequirementsAsync(string[] args)
+    {
+        // Host and DI
+        await PrepareDependencyInjectionAsync(args).ConfigureAwait(false);
+        ApplicationServices.VersionInfo = new ApplicationVersioningInformation(Assembly.GetExecutingAssembly());
+
+        await PrepareApplicationSettingsAsync(ApplicationServices.Get<ISettingsService>()).ConfigureAwait(false);
+
+        // Fetch latest release
+        if (ApplicationServices.Get<ISettingsService>().GetBoolean("Update.Check"))
+            ApplicationServices.SavedRelease = await ReleaseFetcher.FetchLatestAsync("mf366-dev", "DoomMapGuessr").ConfigureAwait(false);
+    }
 }
+#pragma warning restore CA1515

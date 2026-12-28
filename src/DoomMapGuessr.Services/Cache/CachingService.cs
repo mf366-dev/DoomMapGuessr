@@ -54,7 +54,7 @@ namespace DoomMapGuessr.Services.Cache;
         )
         {
 
-            foreach (var flag in Enum.GetValues<CacheTarget>())
+            foreach (CacheTarget flag in Enum.GetValues<CacheTarget>())
             {
 
                 if ((target & flag) == flag)
@@ -350,7 +350,7 @@ namespace DoomMapGuessr.Services.Cache;
         private void ClearTemporaryCache()
         {
 
-            foreach (var entry in TemporaryCacheDirectory.EnumerateFileSystemInfos())
+            foreach (FileSystemInfo entry in TemporaryCacheDirectory.EnumerateFileSystemInfos())
                 entry.Delete();
 
         }
@@ -361,7 +361,7 @@ namespace DoomMapGuessr.Services.Cache;
         private void ClearPersistentCache()
         {
 
-            foreach (var entry in PersistentCacheDirectory.EnumerateFileSystemInfos())
+            foreach (FileSystemInfo entry in PersistentCacheDirectory.EnumerateFileSystemInfos())
                 entry.Delete();
 
         }

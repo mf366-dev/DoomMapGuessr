@@ -106,7 +106,7 @@ namespace DoomMapGuessr.ViewModels;
         private void SaveSettings()
         {
 
-            var settings = ApplicationServices.Get<ISettingsService>();
+            ISettingsService settings = ApplicationServices.Get<ISettingsService>();
 
             RunLanguageChangeProtocol(settings);
             RunThemeChangeProtocol(settings);
