@@ -165,11 +165,6 @@ public sealed class Program
         if (!settings.Contains("Screenshots.ColorBlindness") || colorBlindness < 0 || colorBlindness > 4)
             settings.Set("Screenshots.ColorBlindness", 0);
 
-        string? blacklistIsWhitelist = settings.GetString("Screenshots.BlacklistIsWhitelist");
-
-        if (!settings.Contains("Screenshots.BlacklistIsWhitelist") || (blacklistIsWhitelist != TRUE && blacklistIsWhitelist != FALSE))
-            settings.Set("Screenshots.BlacklistIsWhitelist", false); // 1 for always check, 0 for never check
-
         #endregion
 
         #region Update Settings

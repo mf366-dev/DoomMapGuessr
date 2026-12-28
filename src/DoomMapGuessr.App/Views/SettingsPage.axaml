@@ -85,24 +85,7 @@
 						</StackPanel>
 						<StackPanel Grid.Column="1" Orientation="Vertical" Spacing="12" Margin="8">
 							<TextBlock Classes="h3"
-							           Text="{x:Static strings:Resources.Settings_DoomScreenshots_SourceBlacklist}" />
-							<ToggleSwitch OnContent="Treat blacklist as whitelist" OffContent="Treat blacklist as whitelist"
-							              IsChecked="{Binding Screenshots_BlacklistIsWhitelist}" />
-							<ListBox CornerRadius="10" MaxHeight="200">
-								<ListBoxItem>example.com</ListBoxItem>
-								<ListBoxItem>some-random-unsafe-site.nope</ListBoxItem>
-								<ListBoxItem>some-random-unsafe-fd.nope</ListBoxItem>
-								<ListBoxItem>some-f-unsafe-site.nope</ListBoxItem>
-								<ListBoxItem>some-fd-unsafe-site.nope</ListBoxItem>
-								<ListBoxItem>some-random-f-site.nope</ListBoxItem>
-							</ListBox>
-							<Grid ColumnDefinitions="Auto, Auto, Auto, Auto">
-								<Button Grid.Column="0" Margin="2" Content="{x:Static strings:Resources.Generics_Add}" />
-								<Button Grid.Column="1" Margin="2" Content="{x:Static strings:Resources.Generics_Edit}"/>
-								<Button Grid.Column="2" Margin="2" Content="{x:Static strings:Resources.Generics_Remove}"/>
-								<Button Grid.Column="3" Classes="destructive" Margin="2"
-								        Content="{x:Static strings:Resources.Generics_RemoveAll}" />
-							</Grid>
+							           Text="Nothing to see here yet." />
 						</StackPanel>
 					</Grid>
 				</ScrollViewer>

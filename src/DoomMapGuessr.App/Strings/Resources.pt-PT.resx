@@ -180,9 +180,6 @@
   <data name="Settings.Color.Deuteranopia" xml:space="preserve">
     <value>Deuteranopia (daltonismo do verde)</value>
   </data>
-  <data name="Settings.DoomScreenshots.SourceBlacklist" xml:space="preserve">
-    <value>Fontes de Capturas Bloqueadas</value>
-  </data>
   <data name="Generics.Add" xml:space="preserve">
     <value>Adicionar</value>
   </data>
