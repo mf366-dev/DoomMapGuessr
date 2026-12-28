@@ -393,3 +393,6 @@ _ReSharper*/
 
 # Ideas and whatnot
 ideadump/
+
+# JetBrains loves to create random ass shit
+.junie/

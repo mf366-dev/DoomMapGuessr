@@ -14,11 +14,6 @@
 		<File Path="LICENSE.txt" />
 		<File Path="README.md" />
 	</Folder>
-	<Project Path="tests/DoomMapGuessr.Tests.csproj">
-		<Platform Solution="*|ARM32" Project="ARM32" />
-		<Platform Solution="*|ARM64" Project="ARM64" />
-		<Platform Solution="*|x64" Project="x64" />
-	</Project>
 	<Project Path="src/DoomMapGuessr.App/DoomMapGuessr.App.csproj">
 		<Platform Solution="*|ARM32" Project="ARM32" />
 		<Platform Solution="*|ARM64" Project="ARM64" />
@@ -46,4 +41,5 @@
 		<Platform Solution="*|ARM64" Project="ARM64" />
 		<Platform Solution="*|x64" Project="x64" />
 	</Project>
+	<Project Path="tests\DoomMapGuessr.Tests.csproj" />
 </Solution>

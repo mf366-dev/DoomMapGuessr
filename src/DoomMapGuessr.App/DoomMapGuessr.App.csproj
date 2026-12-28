@@ -101,12 +101,6 @@
 		<PackageReference Include="Avalonia.Themes.Fluent" />
 		<PackageReference Include="Avalonia.Fonts.Inter" />
 
-		<!-- Condition below is needed to remove Avalonia.Diagnostics package from build output in Release configuration. -->
-		<PackageReference Include="Avalonia.Diagnostics">
-			<IncludeAssets Condition="'$(Configuration)' != 'Debug'">None</IncludeAssets>
-			<PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
-		</PackageReference>
-
 		<!-- Condition below is needed to remove Avalonia Accelerate's Diagnostics from build output in Release configuration. -->
 		<PackageReference Condition="'$(Configuration)' == 'Debug'" Include="AvaloniaUI.DiagnosticsSupport" />
 
