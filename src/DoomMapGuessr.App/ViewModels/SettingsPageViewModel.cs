@@ -45,6 +45,7 @@ public partial class SettingsPageViewModel : ViewModelBase
     [ObservableProperty]
     public partial string[] Language_ComboBoxItems { get; set; } =
     [
+
         // The comments to the right of the items
         // are easy ways to match languages to codes.
         // Item: Native name
@@ -73,7 +74,7 @@ public partial class SettingsPageViewModel : ViewModelBase
                                    : App.AllowedCultures[1]                                                                    // en-US
                              : App.AllowedCultures[Language_CurrentIndex];
 
-        Resources.Culture = new(culture); // auto updates UI
+        Resources.Culture = new CultureInfo(culture); // auto updates UI
         CultureInfo.CurrentCulture = Resources.Culture;
 
         settings.Set("Language.Culture", culture);

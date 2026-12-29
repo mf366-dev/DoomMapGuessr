@@ -3,16 +3,15 @@
 
 namespace DoomMapGuessr.Views;
 
+/// <summary>
+/// DoomMapGuessr's settings page.
+/// </summary>
+public partial class SettingsPage : UserControl
+{
 
     /// <summary>
-    /// DoomMapGuessr's settings page.
+    /// Initializes the settings page.
     /// </summary>
-    public partial class SettingsPage : UserControl
-    {
+    public SettingsPage() => InitializeComponent();
 
-        /// <summary>
-        /// Initializes the settings page.
-        /// </summary>
-        public SettingsPage() => InitializeComponent();
-
-    }
+}

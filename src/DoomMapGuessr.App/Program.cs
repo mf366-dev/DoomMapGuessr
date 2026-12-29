@@ -40,19 +40,19 @@ using Microsoft.Extensions.Hosting;
 namespace DoomMapGuessr;
 
 #pragma warning disable CA1515
+
 // ReSharper disable once ConvertToStaticClass
 public sealed class Program
-
 {
-    private const string TRUE = "1";
+    private const string TrueString = "1";
 
-    private const string FALSE = "0";
+    private const string FalseString = "0";
 
-    private const string DB_URL = "https://raw.githubusercontent.com/MF366-Coding/DoomMapGuessr/refs/heads/main/data/MAPDAT4.db";
+    private static readonly Uri databaseUri = new("https://raw.githubusercontent.com/MF366-Coding/DoomMapGuessr/refs/heads/main/data/MAPDAT4.db");
 
-    private const string DB_DOLU_URL = "https://raw.githubusercontent.com/MF366-Coding/DoomMapGuessr/refs/heads/main/data/MAPDAT4.dolu";
+    private static readonly Uri dateOfLastUpdateUri = new("https://raw.githubusercontent.com/MF366-Coding/DoomMapGuessr/refs/heads/main/data/MAPDAT4.dolu");
 
-    private const string CACHED_DB_ENTRYNAME = "__0";
+    private const string CachedDatabaseEntryName = "__0";
 
     public static IHost Host { get; private set; } = null!;
 
@@ -125,17 +125,17 @@ public sealed class Program
 
         string? followSystem = settings.GetString("GUI.FollowSystem");
 
-        if (!settings.Contains("GUI.FollowSystem") || (followSystem != FALSE && followSystem != TRUE))
+        if (!settings.Contains("GUI.FollowSystem") || (followSystem != FalseString && followSystem != TrueString))
             settings.Set("GUI.FollowSystem", 1);
 
         string? darkTheme = settings.GetString("GUI.DarkTheme");
 
-        if (!settings.Contains("GUI.DarkTheme") || (darkTheme != FALSE && darkTheme != TRUE))
+        if (!settings.Contains("GUI.DarkTheme") || (darkTheme != FalseString && darkTheme != TrueString))
             settings.Set("GUI.DarkTheme", 1);
 
         string? blurEffects = settings.GetString("GUI.BlurEffects");
 
-        if (!settings.Contains("GUI.BlurEffects") || (blurEffects != FALSE && blurEffects != TRUE))
+        if (!settings.Contains("GUI.BlurEffects") || (blurEffects != FalseString && blurEffects != TrueString))
             settings.Set("GUI.BlurEffects", 1);
 
         #endregion
@@ -174,7 +174,7 @@ public sealed class Program
 
         string? checkUpd = settings.GetString("Update.Check");
 
-        if (!settings.Contains("Update.Check") || (checkUpd != TRUE && checkUpd != FALSE))
+        if (!settings.Contains("Update.Check") || (checkUpd != TrueString && checkUpd != FalseString))
             settings.Set("Update.Check", 1); // 1 for always check, 0 for never check
 
         #endregion
@@ -222,16 +222,16 @@ public sealed class Program
 
         try
         {
-            string doluSource = doluSourceOverride ?? DB_DOLU_URL;
+            Uri doluSource = doluSourceOverride is null ? dateOfLastUpdateUri : new Uri(doluSourceOverride);
             string doluString = (await DatabaseFetcher.FetchStringAsync(doluSource, CancellationToken.None).ConfigureAwait(false)).Trim();
             long dateOfLastDatabaseUpdate = Int64.Parse(doluString, CultureInfo.InvariantCulture);
 
-            if ((dateOfLastDatabaseUpdate - dateOfLastCheck) < tickDifference && cacheExists)
+            if (dateOfLastDatabaseUpdate - dateOfLastCheck < tickDifference && cacheExists)
                 throw new DummyException("Use cached database instead");
 
-            string dbSource = dbSourceOverride ?? DB_URL;
+            Uri dbSource = dbSourceOverride is null ? databaseUri : new Uri(dbSourceOverride);
             byte[] databaseBytes = await DatabaseFetcher.FetchBytesAsync(dbSource, CancellationToken.None).ConfigureAwait(false);
-            await cache.SetAsync(CACHED_DB_ENTRYNAME, databaseBytes, CacheTarget.Persistent).ConfigureAwait(false);
+            await cache.SetAsync(CachedDatabaseEntryName, databaseBytes, CacheTarget.Persistent).ConfigureAwait(false);
             settings.Set("Database.DateOfLastCheck", DateTime.UtcNow.Ticks);
 
             await settings.SaveAsync().ConfigureAwait(false);
@@ -242,7 +242,7 @@ public sealed class Program
 
             await settings.SaveAsync().ConfigureAwait(false);
 
-            if (await cache.GetBytesAsync(CACHED_DB_ENTRYNAME).ConfigureAwait(false) is null)
+            if (await cache.GetBytesAsync(CachedDatabaseEntryName).ConfigureAwait(false) is null)
                 return DatabaseFetchResult.CheckErrorNoCache; // critical error
         }
 
@@ -255,7 +255,7 @@ public sealed class Program
         IFullCachingService cache = ApplicationServices.Get<IFullCachingService>();
 
         long dateOfLastCheck = settings.GetInt64("Database.DateOfLastCheck");
-        bool databaseCacheExists = cache.Exists(CACHED_DB_ENTRYNAME);
+        bool databaseCacheExists = cache.Exists(CachedDatabaseEntryName);
 
         // at least 1 tick of difference
         return await DownloadSqliteDatabase_CheckPeriodicallyAsync(

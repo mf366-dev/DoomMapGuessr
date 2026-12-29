@@ -82,7 +82,7 @@
 						-->
 
 						<NumericUpDown Name="secretCounter" Minimum="0" Maximum="1000" Increment="1" FormatString="0"
-						               Value="{Binding UserInput_SecretCount, Mode=TwoWay}" />
+						               Value="{Binding SecretCountInput, Mode=TwoWay}" />
 					</StackPanel>
 
 					<StackPanel Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="4" Margin="8"
