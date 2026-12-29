@@ -3,17 +3,16 @@
 
 namespace DoomMapGuessr.Data.Connection;
 
+/// <summary>
+/// Factory responsible for creating connections to SQLite databases.
+/// </summary>
+public interface ISqLiteConnectionFactory
+{
 
     /// <summary>
-    /// Factory responsible for creating connections to SQLite databases.
+    /// Creates a connection to a SQLite database.
     /// </summary>
-    public interface ISqLiteConnectionFactory
-    {
+    /// <returns>The connection</returns>
+    SqliteConnection CreateConnection();
 
-        /// <summary>
-        /// Creates a connection to a SQLite database.
-        /// </summary>
-        /// <returns>The connection</returns>
-        SqliteConnection CreateConnection();
-
-    }
+}

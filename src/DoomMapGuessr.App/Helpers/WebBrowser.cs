@@ -14,19 +14,13 @@ public static class WebBrowser
     /// </summary>
     /// <param name="url">The URL</param>
     /// <returns><c>true</c> if successful</returns>
-    public static bool OpenUrl(
-        string url
-    )
+    public static bool OpenUrl(string url)
     {
         try
         {
-            ProcessStartInfo psi = new()
-            {
-                FileName = url,
-                UseShellExecute = true
-            };
+            ProcessStartInfo psi = new() { FileName = url, UseShellExecute = true };
 
-            using Process? _ = Process.Start(psi);
+            using var _ = Process.Start(psi);
 
             return true;
         }
@@ -41,17 +35,11 @@ public static class WebBrowser
     /// </summary>
     /// <param name="url">The URL to open</param>
     /// <returns></returns>
-    public static async Task<Process?> OpenUrlAsync(
-        string url
-    )
+    public static async Task<Process?> OpenUrlAsync(string url)
     {
         try
         {
-            ProcessStartInfo psi = new()
-            {
-                FileName = url,
-                UseShellExecute = true
-            };
+            ProcessStartInfo psi = new() { FileName = url, UseShellExecute = true };
 
             return await Task.Run(() => Process.Start(psi)).ConfigureAwait(false);
         }
@@ -60,4 +48,6 @@ public static class WebBrowser
             return null;
         }
     }
+
+    public static bool OpenUrl(System.Uri url) => throw new System.NotImplementedException();
 }

@@ -1,17 +1,16 @@
 ﻿namespace DoomMapGuessr.ViewModels;
 
+/// <summary>
+/// View model for precision mode page (precision page).
+/// </summary>
+public class PrecisionModeViewModel : ViewModelBase
+{
 
     /// <summary>
-    /// View model for precision mode page (precision page).
+    /// Initializes the view model.
     /// </summary>
-    public class PrecisionModeViewModel : ViewModelBase
-    {
+    public PrecisionModeViewModel() { }
 
-        /// <summary>
-        /// Initializes the view model.
-        /// </summary>
-        public PrecisionModeViewModel() { }
+    // todo: handle the precision mode
 
-        // todo: handle the precision mode
-
-    }
+}

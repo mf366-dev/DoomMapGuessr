@@ -3,16 +3,15 @@ using Avalonia.Controls;
 
 namespace DoomMapGuessr.Views;
 
+/// <summary>
+/// Page for playing the precision mode.
+/// </summary>
+public partial class PrecisionModePage : UserControl
+{
 
     /// <summary>
-    /// Page for playing the precision mode.
+    /// Initializes the page.
     /// </summary>
-    public partial class PrecisionModePage : UserControl
-    {
+    public PrecisionModePage() => InitializeComponent();
 
-        /// <summary>
-        /// Initializes the page.
-        /// </summary>
-        public PrecisionModePage() => InitializeComponent();
-
-    }
+}

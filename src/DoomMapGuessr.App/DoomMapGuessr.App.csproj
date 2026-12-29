@@ -78,7 +78,7 @@
 			<DependentUpon>Resources.resx</DependentUpon>
 		</Compile>
 		<Compile Update="Views\PrecisionModePage.axaml.cs">
-		  <DependentUpon>PrecisionModePage.axaml</DependentUpon>
+			<DependentUpon>PrecisionModePage.axaml</DependentUpon>
 		</Compile>
 
 		<!-- Languages must be dependent on neutral strings -->

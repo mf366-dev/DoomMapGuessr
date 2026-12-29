@@ -3,46 +3,45 @@
 
 namespace DoomMapGuessr.Views;
 
+/// <summary>
+/// DoomMapGuessr's home page.
+/// </summary>
+public partial class HomePage : UserControl
+{
 
     /// <summary>
-    /// DoomMapGuessr's home page.
+    /// Initializes the home page.
     /// </summary>
-    public partial class HomePage : UserControl
+    public HomePage() => InitializeComponent();
+
+    private void UserControl_SizeChanged(
+        object? sender,
+        SizeChangedEventArgs e
+    )
     {
 
-        /// <summary>
-        /// Initializes the home page.
-        /// </summary>
-        public HomePage() => InitializeComponent();
+        if (e is null)
+            return;
 
-        private void UserControl_SizeChanged(
-            object? sender,
-            SizeChangedEventArgs e
-        )
+        if (e.NewSize.Width < 1000)
         {
 
-            if (e is null)
-                return;
+            DashboardControl.IsEnabled = false;
+            DashboardControl.IsVisible = false;
 
-            if (e.NewSize.Width < 1000)
-            {
+            NoSpaceControl.IsEnabled = true;
+            NoSpaceControl.IsVisible = true;
 
-                DashboardControl.IsEnabled = false;
-                DashboardControl.IsVisible = false;
-
-                NoSpaceControl.IsEnabled = true;
-                NoSpaceControl.IsVisible = true;
-
-                return;
-
-            }
-
-            DashboardControl.IsEnabled = true;
-            DashboardControl.IsVisible = true;
-
-            NoSpaceControl.IsEnabled = false;
-            NoSpaceControl.IsVisible = false;
+            return;
 
         }
 
+        DashboardControl.IsEnabled = true;
+        DashboardControl.IsVisible = true;
+
+        NoSpaceControl.IsEnabled = false;
+        NoSpaceControl.IsVisible = false;
+
     }
+
+}

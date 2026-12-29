@@ -12,7 +12,6 @@ using IniParser.Parser;
 
 namespace DoomMapGuessr.Services.Settings;
 
-
 /// <summary>
 /// A service that handles storage of settings in INI format.
 /// </summary>
@@ -21,375 +20,356 @@ namespace DoomMapGuessr.Services.Settings;
 /// </remarks>
 /// <param name="filepath">The filepath</param>
 public sealed class IniSettingsService(
-	string filepath
+    string filepath
 ) : ISettingsService,
-	IDisposable,
-	IAsyncDisposable
+    IDisposable,
+    IAsyncDisposable
 {
 
-	private readonly IniParserConfiguration defaultConfiguration = new()
-	{
+    private readonly IniParserConfiguration defaultConfiguration = new()
+    {
+        AllowCreateSectionsOnFly = true,
+        AllowDuplicateKeys = false,
+        AllowDuplicateSections = false,
+        AllowKeysWithoutSection = false,
+        AssigmentSpacer = " ",
+        CaseInsensitive = true,
+        CommentString = ";",
+        ConcatenateDuplicateKeys = true,
+        KeyValueAssigmentChar = '=',
+        NewLineStr = Environment.NewLine,
+        OverrideDuplicateKeys = false,
+        SectionEndChar = ']',
+        SectionStartChar = '[',
+        ThrowExceptionsOnError = true
+    };
 
-		AllowCreateSectionsOnFly = true,
-		AllowDuplicateKeys = false,
-		AllowDuplicateSections = false,
-		AllowKeysWithoutSection = false,
-		AssigmentSpacer = " ",
-		CaseInsensitive = true,
-		CommentString = ";",
-		ConcatenateDuplicateKeys = true,
-		KeyValueAssigmentChar = '=',
-		NewLineStr = Environment.NewLine,
-		OverrideDuplicateKeys = false,
-		SectionEndChar = ']',
-		SectionStartChar = '[',
-		ThrowExceptionsOnError = true
+    private readonly string pathToSettings = filepath;
 
-	};
+    private IniData? actualIni;
 
-	private readonly string pathToSettings = filepath;
+    private bool disposedValue;
 
-	private IniData? actualIni;
+    private string stringifiedData = "";
 
-	private bool disposedValue;
+    /// <summary>
+    /// Initializes this service with a representation of the settings file.
+    /// </summary>
+    /// <param name="file">The file</param>
+    public IniSettingsService(FileInfo file) : this(file.FullName) { }
 
-	private string stringifiedData = "";
+    /// <inheritdoc/>
+    public event SettingsChangedEventHandler<object?>? SettingsChanged = null;
 
-	/// <summary>
-	/// Initializes this service with a representation of the settings file.
-	/// </summary>
-	/// <param name="file">The file</param>
-	public IniSettingsService(
-		FileInfo file
-	) : this(file.FullName) { }
+    /// <summary>
+    /// Whether the data has been loaded and parsed.
+    /// </summary>
+    [MemberNotNullWhen(true, nameof(actualIni))]
+    public bool IsIniParsed => actualIni is not null;
 
-	/// <inheritdoc/>
-	public event SettingsChangedEventHandler<object?>? SettingsChanged = null;
+    /// <inheritdoc />
+    public async ValueTask DisposeAsync()
+    {
 
-	/// <summary>
-	/// Whether the data has been loaded and parsed.
-	/// </summary>
-	[MemberNotNullWhen(true, nameof(actualIni))]
-	public bool IsIniParsed => actualIni is not null;
+        if (!disposedValue)
+        {
 
-	/// <inheritdoc />
-	public async ValueTask DisposeAsync()
-	{
+            await SaveAsync().ConfigureAwait(false);
 
-		if (!disposedValue)
-		{
+            actualIni = null;
+            stringifiedData = "";
 
-			await SaveAsync().ConfigureAwait(false);
+            disposedValue = true;
 
-			actualIni = null;
-			stringifiedData = String.Empty;
+        }
 
-			disposedValue = true;
+        GC.SuppressFinalize(this);
 
-		}
+        await ValueTask.CompletedTask.ConfigureAwait(false);
 
-		GC.SuppressFinalize(this);
+    }
 
-		await ValueTask.CompletedTask.ConfigureAwait(false);
+    /// <inheritdoc />
+    public void Dispose()
+    {
 
-	}
+        if (!disposedValue)
+        {
 
-	/// <inheritdoc />
-	public void Dispose()
-	{
+            Save();
 
-		if (!disposedValue)
-		{
+            actualIni = null;
+            stringifiedData = "";
 
-			Save();
+            disposedValue = true;
 
-			actualIni = null;
-			stringifiedData = String.Empty;
+        }
 
-			disposedValue = true;
+        GC.SuppressFinalize(this);
 
-		}
+    }
 
-		GC.SuppressFinalize(this);
+    /// <inheritdoc />
+    public void Add<T>(
+        string key,
+        T value
+    )
+    {
 
-	}
+        EnsureIniParsed();
 
-	/// <inheritdoc />
-	public void Add<T>(
-		string key,
-		T value
-	)
-	{
-
-		EnsureIniParsed();
+        if (Contains(key))
+            throw new ArgumentException("Key already has a value associated to it.");
 
-		if (Contains(key))
-			throw new ArgumentException("Key already has a value associated to it.");
+        Set(key, value);
 
-		Set(key, value);
+    }
 
-	}
-
-	/// <inheritdoc />
-	public bool Contains(
-		string key
-	)
-	{
-
-		EnsureIniParsed();
-		string[] split = key.Split('.', 2);
-
-		return Contains(split, key);
-
-	}
-
-	#region Pragma Start
-#pragma warning disable CS8602 // Dereference of a possibly null reference.
-	#endregion
-	private bool Contains(
-		string[] keySplit, string key
-	) => keySplit.Length < 2
-				   ? throw new InvalidOperationException(
-						 "Key must in format <section>.<key>. If instead you wish to check if a section exists, use <section>.?"
-					 )
-				   : keySplit[1] == "?"
-					   ? // -> ? means "any key" btw in this context
-					   actualIni.Sections.ContainsSection(keySplit[0])
-					   : actualIni.TryGetKey(key, out _);
-	#region Pragma End
-#pragma warning restore CS8602 // Dereference of a possibly null reference.
-	#endregion
-
-	/// <summary>
-	/// Not supported for INI.
-	/// </summary>
-	/// <exception cref="InvalidOperationException"></exception>
-	[EditorBrowsable(EditorBrowsableState.Never)]
-	public T Get<T>(
-		string key,
-		T defaultValue = default!
-	) =>
-		throw new InvalidOperationException("Cannot Get<T>() for INI. Try GetString() instead.");
-
-	/// <inheritdoc />
-	public bool GetBoolean(
-		string key
-	)
-	{
-
-		string? str = GetString(key);
-
-		if (String.IsNullOrEmpty(str))
-			return false;
-
-		if (Boolean.TryParse(str, out bool b))
-			return b;
-
-		if (Double.TryParse(str, out double d) && Math.Abs(Math.Abs(d) - 1.0) < Double.Epsilon)
-			return true;
+    /// <inheritdoc />
+    public bool Contains(string key)
+    {
 
-		return Int32.TryParse(str, out int i) && Math.Abs(i) != 0;
+        EnsureIniParsed();
+        string[] split = key.Split('.', 2);
 
-	}
+        return Contains(split, key);
 
-	/// <inheritdoc />
-	public double GetDouble(
-		string key
-	) =>
-		Double.TryParse(GetString(key), out double result)
-			? result
-			: Double.NaN;
+    }
 
-	/// <inheritdoc />
-	public int GetInt32(
-		string key
-	) =>
-		Int32.TryParse(GetString(key), out int result)
-			? result
-			: -1;
+    #region Pragma Start
 
-	/// <inheritdoc />
-	public long GetInt64(
-		string key
-	) =>
-		Int64.TryParse(GetString(key), out long result)
-			? result
-			: -1;
+    #pragma warning disable CS8602 // Dereference of a possibly null reference.
 
-	/// <inheritdoc />
-	public string GetString(
-		string key
-	)
-	{
+    #endregion
 
-		EnsureIniParsed();
+    private bool Contains(string[] keySplit, string key) =>
+        keySplit.Length < 2
+            ? throw new InvalidOperationException("Key must in format <section>.<key>. If instead you wish to check if a section exists, use <section>.?")
+            : keySplit[1] == "?"
+                ? // -> ? means "any key" btw in this context
+                actualIni.Sections.ContainsSection(keySplit[0])
+                : actualIni.TryGetKey(key, out _);
 
-		return actualIni.TryGetKey(key, out string? value)
-				   ? value
-				   : String.Empty;
+    #region Pragma End
 
-	}
+    #pragma warning restore CS8602 // Dereference of a possibly null reference.
 
-	/// <inheritdoc />
-	public void Save()
-	{
+    #endregion
 
-		EnsureIniParsed();
+    /// <summary>
+    /// Not supported for INI.
+    /// </summary>
+    /// <exception cref="InvalidOperationException"></exception>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public T Get<T>(
+        string key,
+        T defaultValue = default!
+    ) =>
+        throw new InvalidOperationException("Cannot Get<T>() for INI. Try GetString() instead.");
 
-		string? contents = actualIni.ToString(new DefaultIniDataFormatter(defaultConfiguration));
-
-		File.WriteAllText(pathToSettings, contents);
-
-	}
-
-	/// <inheritdoc />
-	public async Task SaveAsync()
-	{
-
-		EnsureIniParsed();
+    /// <inheritdoc />
+    public bool GetBoolean(string key)
+    {
 
-		string? contents = actualIni.ToString(new DefaultIniDataFormatter(defaultConfiguration));
+        string? str = GetString(key);
 
-		await File.WriteAllTextAsync(pathToSettings, contents).ConfigureAwait(false);
+        if (String.IsNullOrEmpty(str))
+            return false;
 
-	}
+        if (Boolean.TryParse(str, out bool b))
+            return b;
 
-	/// <inheritdoc />
-	public void Set<T>(
-		string key,
-		T value
-	)
-	{
+        if (Double.TryParse(str, out double d) && Math.Abs(Math.Abs(d) - 1.0) < Double.Epsilon)
+            return true;
 
-		EnsureIniParsed();
-		string[] split = key.Split('.', 2);
+        return Int32.TryParse(str, out int i) && Math.Abs(i) != 0;
 
-		if (split.Length < 2)
-		{
-			throw new InvalidOperationException(
-				"Key must be in format <section>.<key>. If you wish to instead create a section, use <section>.*"
-			);
-		}
+    }
 
-		if (split[1] == "*")
-		{
-
-			// in here we use * cuz it means ALL
-			SettingsChanged?.Invoke(new(split[0], null, null));
-			actualIni.Sections.AddSection(split[0]); // value is ignored
+    /// <inheritdoc />
+    public double GetDouble(string key) =>
+        Double.TryParse(GetString(key), out double result)
+            ? result
+            : Double.NaN;
 
-		}
+    /// <inheritdoc />
+    public int GetInt32(string key) =>
+        Int32.TryParse(GetString(key), out int result)
+            ? result
+            : -1;
 
-		else
-		{
+    /// <inheritdoc />
+    public long GetInt64(string key) =>
+        Int64.TryParse(GetString(key), out long result)
+            ? result
+            : -1;
 
-			string? oldValue = null;
+    /// <inheritdoc />
+    public string GetString(string key)
+    {
 
-			if (Contains(split, key))
-				oldValue = GetString(key);
+        EnsureIniParsed();
 
-			string? newValue = value is null ? "null" : value.ToString();
+        return actualIni.TryGetKey(key, out string? value)
+                   ? value
+                   : "";
 
-			actualIni[split[0]][split[1]] = newValue;
-			SettingsChanged?.Invoke(new(key, oldValue, newValue));
+    }
 
-		}
+    /// <inheritdoc />
+    public void Save()
+    {
 
-	}
+        EnsureIniParsed();
 
-	/// <inheritdoc />
-	[EditorBrowsable(EditorBrowsableState.Never)]
-	public bool TryGet<T>(
-		string key,
-		out T value
-	) =>
-		throw new InvalidOperationException("TryGet<T> is not supported for INI. Use GetString instead.");
+        string? contents = actualIni.ToString(new DefaultIniDataFormatter(defaultConfiguration));
 
-	// ReSharper disable once EmptyDestructor
-	/// <summary>
-	/// <c>~IniSettingsService</c>
-	/// </summary>
-	[EditorBrowsable(EditorBrowsableState.Never)]
-	~IniSettingsService() { }
+        File.WriteAllText(pathToSettings, contents);
 
-	/// <summary>
-	/// Gets a copy of the actual INI data.
-	/// </summary>
-	/// <returns>The copy</returns>
-	public IniData GetCopy()
-	{
+    }
 
-		EnsureIniParsed();
+    /// <inheritdoc />
+    public async Task SaveAsync()
+    {
 
-		return new(actualIni);
+        EnsureIniParsed();
 
-	}
+        string? contents = actualIni.ToString(new DefaultIniDataFormatter(defaultConfiguration));
 
-	/// <summary>
-	/// Loads the settings as a string.
-	/// </summary>
-	/// <returns>Self</returns>
-	public IniSettingsService Load() => Load("; This file was created by DoomMapGuessr.Services.IniSettingsService");
+        await File.WriteAllTextAsync(pathToSettings, contents).ConfigureAwait(false);
 
-	/// <summary>
-	/// Loads the settings as a string.
-	/// </summary>
-	/// <param name="defaultData">The data to use if the file is missing</param>
-	/// <returns>Self</returns>
-	public IniSettingsService Load(
-		string defaultData
-	)
-	{
+    }
 
-		string? directoryPath = Path.GetDirectoryName(pathToSettings);
+    /// <inheritdoc />
+    public void Set<T>(
+        string key,
+        T value
+    )
+    {
 
-		if (!File.Exists(pathToSettings) && directoryPath is not null)
-		{
+        EnsureIniParsed();
+        string[] split = key.Split('.', 2);
 
-			Directory.CreateDirectory(directoryPath);
-			File.WriteAllText(pathToSettings, defaultData);
+        if (split.Length < 2)
+        {
+            throw new InvalidOperationException("Key must be in format <section>.<key>. If you wish to instead create a section, use <section>.*");
+        }
 
-		}
+        if (split[1] == "*")
+        {
 
-		stringifiedData = File.ReadAllText(pathToSettings);
+            // in here we use * cuz it means ALL
+            SettingsChanged?.Invoke(new SettingsChangedEventArgs<object?>(split[0], null, null));
+            actualIni.Sections.AddSection(split[0]); // value is ignored
 
-		return this;
+        }
 
-	}
+        else
+        {
 
-	/// <summary>
-	/// Parses the settings and converts them to actual INI,
-	/// using the default parser configuration.
-	/// </summary>
-	/// <returns>Self</returns>
-	public IniSettingsService Parse() => Parse(defaultConfiguration);
+            string? oldValue = null;
 
-	/// <summary>
-	/// Parses the settings and converts them to actual INI.
-	/// </summary>
-	/// <param name="configuration">The parser configuration</param>
-	/// <returns>Self</returns>
-	public IniSettingsService Parse(
-		IniParserConfiguration configuration
-	)
-	{
+            if (Contains(split, key))
+                oldValue = GetString(key);
 
-		configuration.ThrowExceptionsOnError = true; // force this to be true
-		IniDataParser parser = new(configuration);
+            string? newValue = value is null ? "null" : value.ToString();
 
-		actualIni = parser.Parse(stringifiedData);
+            actualIni[split[0]][split[1]] = newValue;
+            SettingsChanged?.Invoke(new SettingsChangedEventArgs<object?>(key, oldValue, newValue));
 
-		return this;
+        }
 
-	}
+    }
 
-	[MemberNotNull(nameof(actualIni))]
-	private void EnsureIniParsed()
-	{
+    /// <inheritdoc />
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public bool TryGet<T>(
+        string key,
+        out T value
+    ) =>
+        throw new InvalidOperationException("TryGet<T> is not supported for INI. Use GetString instead.");
 
-		if (!IsIniParsed)
-			throw new InvalidDataException("The settings have not been parsed yet");
+    // ReSharper disable once EmptyDestructor
+    /// <summary>
+    /// <c>~IniSettingsService</c>
+    /// </summary>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    ~IniSettingsService() { }
 
-	}
+    /// <summary>
+    /// Gets a copy of the actual INI data.
+    /// </summary>
+    /// <returns>The copy</returns>
+    public IniData GetCopy()
+    {
+
+        EnsureIniParsed();
+
+        return new IniData(actualIni);
+
+    }
+
+    /// <summary>
+    /// Loads the settings as a string.
+    /// </summary>
+    /// <returns>Self</returns>
+    public IniSettingsService Load() => Load("; This file was created by DoomMapGuessr.Services.IniSettingsService");
+
+    /// <summary>
+    /// Loads the settings as a string.
+    /// </summary>
+    /// <param name="defaultData">The data to use if the file is missing</param>
+    /// <returns>Self</returns>
+    public IniSettingsService Load(string defaultData)
+    {
+
+        string? directoryPath = Path.GetDirectoryName(pathToSettings);
+
+        if (!File.Exists(pathToSettings) && directoryPath is not null)
+        {
+
+            Directory.CreateDirectory(directoryPath);
+            File.WriteAllText(pathToSettings, defaultData);
+
+        }
+
+        stringifiedData = File.ReadAllText(pathToSettings);
+
+        return this;
+
+    }
+
+    /// <summary>
+    /// Parses the settings and converts them to actual INI,
+    /// using the default parser configuration.
+    /// </summary>
+    /// <returns>Self</returns>
+    public IniSettingsService Parse() => Parse(defaultConfiguration);
+
+    /// <summary>
+    /// Parses the settings and converts them to actual INI.
+    /// </summary>
+    /// <param name="configuration">The parser configuration</param>
+    /// <returns>Self</returns>
+    public IniSettingsService Parse(IniParserConfiguration configuration)
+    {
+
+        configuration.ThrowExceptionsOnError = true; // force this to be true
+        IniDataParser parser = new(configuration);
+
+        actualIni = parser.Parse(stringifiedData);
+
+        return this;
+
+    }
+
+    [MemberNotNull(nameof(actualIni))]
+    private void EnsureIniParsed()
+    {
+
+        if (!IsIniParsed)
+            throw new InvalidDataException("The settings have not been parsed yet");
+
+    }
 
 }

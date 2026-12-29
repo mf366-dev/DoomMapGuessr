@@ -400,6 +400,6 @@
 
 	<!-- Any -->
 	<Style Selector=":is(TextElement)">
-		<Setter Property="FontSize" Value="14"></Setter>
+		<Setter Property="FontSize" Value="14" />
 	</Style>
 </Styles>

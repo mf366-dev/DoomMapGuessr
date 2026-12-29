@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using System;
+using System.IO;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
@@ -16,48 +17,56 @@ public static class DatabaseFetcher
     /// <summary>
     /// Fetches the database.
     /// </summary>
-    /// <param name="url">The database URL</param>
+    /// <param name="uri">The database URI</param>
     /// <param name="token">The <see cref="CancellationToken" /></param>
     /// <returns>Information containing status code and data regarding the database</returns>
+    /// <exception cref="InvalidOperationException"></exception>
+    /// <exception cref="HttpRequestException"></exception>
+    /// <exception cref="UriFormatException"></exception>
+    /// <exception cref="OperationCanceledException"></exception>
     public static async Task<HttpResponseMessage> FetchAsync(
-        string url,
+        Uri uri,
         CancellationToken token
     ) =>
-        await client.GetAsync(url, HttpCompletionOption.ResponseContentRead, token).ConfigureAwait(false);
+        await client.GetAsync(uri, HttpCompletionOption.ResponseContentRead, token).ConfigureAwait(false);
 
     /// <summary>
     /// Fetches the database as a <see cref="Stream" />.
     /// </summary>
-    /// <param name="url">The database URL</param>
+    /// <param name="uri">The database URI</param>
     /// <param name="token">The <see cref="CancellationToken" /></param>
     /// <returns>The database</returns>
+    /// <exception cref="OperationCanceledException"></exception>
+    /// <exception cref="ArgumentNullException"></exception>
+    /// <exception cref="HttpRequestException"></exception>
+    /// <exception cref="UriFormatException"></exception>
     public static async Task<Stream> FetchStreamAsync(
-        string url,
+        Uri uri,
         CancellationToken token
     ) =>
-        await client.GetStreamAsync(url, token).ConfigureAwait(false);
+        await client.GetStreamAsync(uri, token).ConfigureAwait(false);
 
     /// <summary>
     /// Fetches the database as a bytearray.
     /// </summary>
-    /// <param name="url">The database URL</param>
+    /// <param name="uri">The database URI</param>
     /// <param name="token">The <see cref="CancellationToken" /></param>
     /// <returns>The database</returns>
     public static async Task<byte[]> FetchBytesAsync(
-        string url,
+        Uri uri,
         CancellationToken token
     ) =>
-        await client.GetByteArrayAsync(url, token).ConfigureAwait(false);
+        await client.GetByteArrayAsync(uri, token).ConfigureAwait(false);
 
     /// <summary>
     /// Fetches the database as a string.
     /// </summary>
-    /// <param name="url">The database URL</param>
+    /// <param name="uri">The database URI</param>
     /// <param name="token">The <see cref="CancellationToken" /></param>
     /// <returns>The database</returns>
     public static async Task<string> FetchStringAsync(
-        string url,
+        Uri uri,
         CancellationToken token
     ) =>
-        await client.GetStringAsync(url, token).ConfigureAwait(false);
+        await client.GetStringAsync(uri, token).ConfigureAwait(false);
 }

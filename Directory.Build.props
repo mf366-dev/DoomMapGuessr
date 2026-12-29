@@ -46,15 +46,16 @@ Note for future self:
 		<VersionSuffix>beta202612</VersionSuffix> <!-- pre-release suffix without hyphen (beta,
         alpha, prereleaseX) or empty if stable -->
 		<PackageReleaseNotes>See https://github.com/mf366-dev/DoomMapGuessr/releases/
-			for the full changelog.</PackageReleaseNotes> <!-- release notes -->
+			for the full changelog.
+		</PackageReleaseNotes> <!-- release notes -->
 	</PropertyGroup>
 
 	<!-- Don't make changes to this group. Everything is determined from data above. -->
 	<ItemGroup>
 		<AssemblyMetadata Include="SemVersion" Value="$(VersionPrefix)"
-			Condition="'$(VersionSuffix)' == ''" />
+		                  Condition="'$(VersionSuffix)' == ''" />
 		<AssemblyMetadata Include="SemVersion" Value="$(VersionPrefix)-$(VersionSuffix)"
-			Condition="'$(VersionSuffix)' != ''" />
+		                  Condition="'$(VersionSuffix)' != ''" />
 	</ItemGroup>
 
 	<!--

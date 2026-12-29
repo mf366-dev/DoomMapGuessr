@@ -37,6 +37,7 @@ internal sealed class App : Application
     /// </summary>
     public override void OnFrameworkInitializationCompleted()
     {
+
         #region Design Mode Setup
 
         if (Design.IsDesignMode)
@@ -63,11 +64,9 @@ internal sealed class App : Application
             // More info: https://docs.avaloniaui.net/docs/guides/development-guides/data-validation#manage-validationplugins
             // ReSharper restore CommentTypo
 
-            desktop.MainWindow = new MainWindow
-            {
-                DataContext = ApplicationServices.Get<MainWindowViewModel>()
-            };
+            desktop.MainWindow = new MainWindow { DataContext = ApplicationServices.Get<MainWindowViewModel>() };
         }
+
         base.OnFrameworkInitializationCompleted();
     }
 }

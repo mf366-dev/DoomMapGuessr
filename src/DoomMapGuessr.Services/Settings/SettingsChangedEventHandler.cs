@@ -1,6 +1,5 @@
 ﻿namespace DoomMapGuessr.Services.Settings;
 
-
 /// <summary>
 /// Handler for events triggered by edits to the settings.
 /// </summary>

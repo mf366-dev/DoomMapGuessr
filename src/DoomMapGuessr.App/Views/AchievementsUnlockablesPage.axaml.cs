@@ -3,16 +3,15 @@ using Avalonia.Controls;
 
 namespace DoomMapGuessr.Views;
 
+/// <summary>
+/// Page containing player's unlocked achievements and items.
+/// </summary>
+public partial class AchievementsUnlockablesPage : UserControl
+{
 
     /// <summary>
-    /// Page containing player's unlocked achievements and items.
+    /// Initializes the achievements page.
     /// </summary>
-    public partial class AchievementsUnlockablesPage : UserControl
-    {
+    public AchievementsUnlockablesPage() => InitializeComponent();
 
-        /// <summary>
-        /// Initializes the achievements page.
-        /// </summary>
-        public AchievementsUnlockablesPage() => InitializeComponent();
-
-    }
+}
