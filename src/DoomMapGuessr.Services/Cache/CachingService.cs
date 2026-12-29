@@ -21,6 +21,7 @@ public class CachingService(
     string cacheDirectory
 ) : IFullCachingService
 {
+    private bool disposedValue;
 
     private readonly MemoryCache memory = new(
         new MemoryCacheOptions { Clock = new SystemClock(), CompactionPercentage = 0.5, ExpirationScanFrequency = new TimeSpan(0, 5, 0), TrackStatistics = true }
@@ -67,7 +68,7 @@ public class CachingService(
     /// For the default caching service, please refrain from using
     /// something other than bytes or strings (unless caching to/from Memory).
     /// </remarks>
-    public T? Get<T>(string key) => memory.Get<T>(key);
+    public T? GetItem<T>(string key) => memory.Get<T>(key);
 
     /// <inheritdoc />
     public string? GetString(string key)
@@ -141,7 +142,7 @@ public class CachingService(
     /// For the default caching service, please refrain from using
     /// something other than bytes or strings (unless caching to/from Memory).
     /// </remarks>
-    public void Set<T>(
+    public void SetItem<T>(
         string key,
         T value,
         CacheTarget target
@@ -313,7 +314,7 @@ public class CachingService(
                 }
 
             case CacheTarget.Memory:
-                Set(key, value, CacheTarget.Memory); // no async features available for Memory
+                SetItem(key, value, CacheTarget.Memory); // no async features available for Memory
 
                 return;
 
@@ -388,4 +389,20 @@ public class CachingService(
         File.Exists(Path.Join(TemporaryCacheDirectory.FullName, key)) ||
         File.Exists(Path.Join(PersistentCacheDirectory.FullName, key));
 
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        Dispose(true);
+        GC.SuppressFinalize(this);
+    }
+
+    protected virtual void Dispose(bool disposing)
+    {
+        if (disposedValue)
+            return;
+
+        memory.Dispose();
+
+        disposedValue = true;
+    }
 }

@@ -1,4 +1,5 @@
-﻿using System.Diagnostics;
+﻿using System;
+using System.Diagnostics;
 using System.Threading.Tasks;
 
 
@@ -24,7 +25,11 @@ internal static class WebBrowser
 
             return true;
         }
-        catch
+        catch (InvalidOperationException)
+        {
+            return false;
+        }
+        catch (System.ComponentModel.Win32Exception)
         {
             return false;
         }
@@ -43,11 +48,13 @@ internal static class WebBrowser
 
             return await Task.Run(() => Process.Start(psi)).ConfigureAwait(false);
         }
-        catch
+        catch (InvalidOperationException)
+        {
+            return null;
+        }
+        catch (System.ComponentModel.Win32Exception)
         {
             return null;
         }
     }
-
-    public static bool OpenUrl(System.Uri url) => throw new System.NotImplementedException();
 }

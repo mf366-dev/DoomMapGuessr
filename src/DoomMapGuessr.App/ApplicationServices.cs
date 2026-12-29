@@ -28,7 +28,7 @@ internal static class ApplicationServices
     /// <summary>
     /// The latest GitHub release.
     /// </summary>
-    public static Release? SavedRelease { get; internal set; } = null;
+    public static Release? SavedRelease { get; internal set; }
 
     /// <summary>
     /// Gets a required service.
@@ -38,6 +38,6 @@ internal static class ApplicationServices
     /// <returns>The service</returns>
     public static T Get<T>()
         where T : notnull =>
-        typeof(T) is null ? throw new NullReferenceException($"Service {typeof(T).FullName} is null") : Root.GetRequiredService<T>();
+        typeof(T) is null ? throw new ArgumentNullException($"Service {typeof(T).FullName} is null") : Root.GetRequiredService<T>();
 
 }

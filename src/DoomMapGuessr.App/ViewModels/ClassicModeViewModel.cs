@@ -14,13 +14,13 @@ internal partial class ClassicModeViewModel : ViewModelBase
     /// <summary>
     /// Initializes the view model.
     /// </summary>
-    public ClassicModeViewModel() => ApplicationServices.Get<ISettingsService>().SettingsChanged += OnBlurEffectSettingChanged;
+    public ClassicModeViewModel() => ApplicationServices.Get<IIniSettingsService>().SettingsChanged += OnBlurEffectSettingChanged;
 
     private int blurRadius = 5;
 
-    private void OnBlurEffectSettingChanged(SettingsChangedEventArgs<object?> args)
+    private void OnBlurEffectSettingChanged(object? sender, SettingsChangedEventArgs<object?> eventArgs)
     {
-        if (args.Key != "GUI.BlurEffects" || args.NewValue is not string newValue || (newValue != "1" && newValue != "0"))
+        if (eventArgs.Key != "GUI.BlurEffects" || eventArgs.NewValue is not string newValue || (newValue != "1" && newValue != "0"))
             return;
 
         blurRadius = newValue == "1" ? 5 : 0;
@@ -49,7 +49,7 @@ internal partial class ClassicModeViewModel : ViewModelBase
     /// <remarks>
     /// Called when <see cref="ClassicModeViewModel"/> is destroyed.
     /// </remarks>
-    ~ClassicModeViewModel() => ApplicationServices.Get<ISettingsService>().SettingsChanged -= OnBlurEffectSettingChanged;
+    ~ClassicModeViewModel() => ApplicationServices.Get<IIniSettingsService>().SettingsChanged -= OnBlurEffectSettingChanged;
 
     [RelayCommand]
     private void SubmitGuess()

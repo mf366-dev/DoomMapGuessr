@@ -36,7 +36,7 @@ internal partial class HomePageViewModel : ViewModelBase
     /// The random (or not so random) greeting chosen
     /// to be displayed in the home page.
     /// </summary>
-    public string Greeting =>
+    public static string Greeting =>
         DateTime.Now.Hour switch
         {
             3        => Resources.Greetings_CreepyHour01,

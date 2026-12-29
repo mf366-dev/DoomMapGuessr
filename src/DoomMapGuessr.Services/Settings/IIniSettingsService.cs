@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 
 
 namespace DoomMapGuessr.Services.Settings;
@@ -6,9 +7,8 @@ namespace DoomMapGuessr.Services.Settings;
 /// <summary>
 /// Abstraction for a service that stores and loads settings.
 /// </summary>
-public interface ISettingsService
+public interface IIniSettingsService
 {
-
     /// <summary>
     /// Adds a value to storage. If the value is already
     /// stored, throws an error.
@@ -29,16 +29,17 @@ public interface ISettingsService
     bool Contains(string key);
 
     /// <summary>
-    /// Gets a stored value.
+    /// Checks if a given section exists in storage.
     /// </summary>
-    /// <typeparam name="T">The type of the value</typeparam>
-    /// <param name="key">The key</param>
-    /// <param name="defaultValue">The value to default to</param>
-    /// <returns>The stored value or <paramref name="defaultValue" /></returns>
-    T Get<T>(
-        string key,
-        T defaultValue = default!
-    );
+    /// <param name="sectionName">The name of the section.</param>
+    /// <returns><c>true</c> if it exists</returns>
+    bool ContainsSection(string sectionName);
+
+    /// <summary>
+    /// Creates a new section.
+    /// </summary>
+    /// <param name="sectionName">The name of the section.</param>
+    void CreateSection(string sectionName);
 
     /// <summary>
     /// Gets a stored boolean.<br />
@@ -95,27 +96,26 @@ public interface ISettingsService
     /// <typeparam name="T">The type of the value</typeparam>
     /// <param name="key">The key</param>
     /// <param name="value">The value to store</param>
-    void Set<T>(
+    void SetValue<T>(
         string key,
         T value
-    );
-
-    /// <summary>
-    /// Tries to get a stored value.
-    /// </summary>
-    /// <typeparam name="T">The type of the value</typeparam>
-    /// <param name="key">The key</param>
-    /// <param name="value">The returned value</param>
-    /// <returns><c>true</c> if found</returns>
-    bool TryGet<T>(
-        string key,
-        out T value
     );
 
     /// <summary>
     /// Event that's raised every time a setting
     /// is altered.
     /// </summary>
-    event SettingsChangedEventHandler<object?> SettingsChanged;
+    event EventHandler<SettingsChangedEventArgs<object?>> SettingsChanged;
 
+    /// <summary>
+    /// Creates a section if it doesn't exist already.
+    /// </summary>
+    /// <param name="sectionName"></param>
+    void CreateSectionIfNotFound(string sectionName)
+    {
+        if (ContainsSection(sectionName))
+            return;
+
+        CreateSection(sectionName);
+    }
 }

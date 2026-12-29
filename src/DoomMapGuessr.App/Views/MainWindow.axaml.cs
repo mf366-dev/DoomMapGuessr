@@ -8,10 +8,8 @@ namespace DoomMapGuessr.Views;
 /// </summary>
 internal partial class MainWindow : Window
 {
-
     /// <summary>
     /// Initializes the main window.
     /// </summary>
     public MainWindow() => InitializeComponent();
-
 }

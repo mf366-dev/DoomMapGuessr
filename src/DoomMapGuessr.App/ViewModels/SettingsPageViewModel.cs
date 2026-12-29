@@ -19,27 +19,27 @@ internal partial class SettingsPageViewModel : ViewModelBase
     [ObservableProperty]
     public partial int Language_CurrentIndex { get; set; } = Array.IndexOf(
         App.AllowedCultures,
-        ApplicationServices.Get<ISettingsService>()
+        ApplicationServices.Get<IIniSettingsService>()
                            .GetString("Language.Culture")
     );
 
     [ObservableProperty]
     public partial AspectRatio Screenshots_AspectRatio { get; set; } = (AspectRatio)Math.Clamp(
-        ApplicationServices.Get<ISettingsService>().GetInt32("Screenshots.AspectRatio"),
+        ApplicationServices.Get<IIniSettingsService>().GetInt32("Screenshots.AspectRatio"),
         0,
         3
     );
 
     [ObservableProperty]
-    public partial bool GUI_CustomTheme { get; set; } = !ApplicationServices.Get<ISettingsService>()
+    public partial bool GUI_CustomTheme { get; set; } = !ApplicationServices.Get<IIniSettingsService>()
                                                                             .GetBoolean("GUI.FollowSystem");
 
     [ObservableProperty]
-    public partial bool GUI_DarkTheme { get; set; } = ApplicationServices.Get<ISettingsService>()
+    public partial bool GUI_DarkTheme { get; set; } = ApplicationServices.Get<IIniSettingsService>()
                                                                          .GetBoolean("GUI.DarkTheme");
 
     [ObservableProperty]
-    public partial bool GUI_BlurEffects { get; set; } = ApplicationServices.Get<ISettingsService>()
+    public partial bool GUI_BlurEffects { get; set; } = ApplicationServices.Get<IIniSettingsService>()
                                                                            .GetBoolean("GUI.BlurEffects");
 
     [ObservableProperty]
@@ -61,12 +61,12 @@ internal partial class SettingsPageViewModel : ViewModelBase
 
     [ObservableProperty]
     public partial ColorBlindness Screenshots_ColorBlindness { get; set; } = (ColorBlindness)Math.Clamp(
-        ApplicationServices.Get<ISettingsService>().GetInt32("Screenshots.ColorBlindness"),
+        ApplicationServices.Get<IIniSettingsService>().GetInt32("Screenshots.ColorBlindness"),
         0,
         4
     );
 
-    private void RunLanguageChangeProtocol(ISettingsService settings)
+    private void RunLanguageChangeProtocol(IIniSettingsService settings)
     {
         string culture = Language_CurrentIndex == 0                                                                            // same as system
                              ? App.AllowedCultures.Contains(CultureInfo.CurrentCulture.Name, StringComparer.OrdinalIgnoreCase) // same as system is allowed
@@ -77,13 +77,13 @@ internal partial class SettingsPageViewModel : ViewModelBase
         Resources.Culture = new CultureInfo(culture); // auto updates UI
         CultureInfo.CurrentCulture = Resources.Culture;
 
-        settings.Set("Language.Culture", culture);
+        settings.SetValue("Language.Culture", culture);
     }
 
-    private void RunThemeChangeProtocol(ISettingsService settings)
+    private void RunThemeChangeProtocol(IIniSettingsService settings)
     {
-        settings.Set("GUI.FollowSystem", GUI_CustomTheme ? "0" : "1");
-        settings.Set("GUI.DarkTheme", GUI_CustomTheme ? "1" : "0");
+        settings.SetValue("GUI.FollowSystem", GUI_CustomTheme ? "0" : "1");
+        settings.SetValue("GUI.DarkTheme", GUI_CustomTheme ? "1" : "0");
 
         _ = Application.Current?.RequestedThemeVariant = !GUI_CustomTheme
                                                              ? ThemeVariant.Default
@@ -95,15 +95,15 @@ internal partial class SettingsPageViewModel : ViewModelBase
     [RelayCommand]
     private void SaveSettings()
     {
-        ISettingsService settings = ApplicationServices.Get<ISettingsService>();
+        IIniSettingsService settings = ApplicationServices.Get<IIniSettingsService>();
 
         RunLanguageChangeProtocol(settings);
         RunThemeChangeProtocol(settings);
 
-        settings.Set("GUI.BlurEffects", GUI_BlurEffects ? "1" : "0");
+        settings.SetValue("GUI.BlurEffects", GUI_BlurEffects ? "1" : "0");
 
-        settings.Set("Screenshots.AspectRatio", (int)Screenshots_AspectRatio);
-        settings.Set("Screenshots.ColorBlindness", (int)Screenshots_ColorBlindness);
+        settings.SetValue("Screenshots.AspectRatio", (int)Screenshots_AspectRatio);
+        settings.SetValue("Screenshots.ColorBlindness", (int)Screenshots_ColorBlindness);
 
         settings.Save();
     }

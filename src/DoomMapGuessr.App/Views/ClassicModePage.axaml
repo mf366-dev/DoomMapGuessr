@@ -81,7 +81,7 @@
 						</Slider>
 						-->
 
-						<NumericUpDown Name="secretCounter" Minimum="0" Maximum="1000" Increment="1" FormatString="0"
+						<NumericUpDown Name="SecretCounter" Minimum="0" Maximum="1000" Increment="1" FormatString="0"
 						               Value="{Binding SecretCountInput, Mode=TwoWay}" />
 					</StackPanel>
 

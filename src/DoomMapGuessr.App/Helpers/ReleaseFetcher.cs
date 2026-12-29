@@ -13,20 +13,6 @@ internal static class ReleaseFetcher
     private static readonly GitHubClient client = new(new ProductHeaderValue("DoomMapGuessr"));
 
     /// <summary>
-    /// Fetches a release from a repository given its tag.
-    /// </summary>
-    /// <param name="owner">The repository owner</param>
-    /// <param name="repo">The repository name</param>
-    /// <param name="tag">The release tag</param>
-    /// <returns>The release</returns>
-    public static async Task<Release> FetchAsync(
-        string owner,
-        string repo,
-        string tag
-    ) =>
-        await client.Repository.Release.Get(owner, repo, tag).ConfigureAwait(false);
-
-    /// <summary>
     /// Fetches the latest release from a repository.
     /// </summary>
     /// <param name="owner">The repository owner</param>

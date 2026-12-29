@@ -46,14 +46,14 @@ internal sealed class App : Application
         #endregion
 
         // Theme
-        RequestedThemeVariant = ApplicationServices.Get<ISettingsService>().GetBoolean("GUI.FollowSystem")
+        RequestedThemeVariant = ApplicationServices.Get<IIniSettingsService>().GetBoolean("GUI.FollowSystem")
                                     ? ThemeVariant.Default
-                                    : ApplicationServices.Get<ISettingsService>().GetBoolean("GUI.DarkTheme")
+                                    : ApplicationServices.Get<IIniSettingsService>().GetBoolean("GUI.DarkTheme")
                                         ? ThemeVariant.Dark
                                         : ThemeVariant.Light;
 
         // Language
-        Strings.Resources.Culture = new CultureInfo(ApplicationServices.Get<ISettingsService>().GetString("Language.Culture") ?? "en-US");
+        Strings.Resources.Culture = new CultureInfo(ApplicationServices.Get<IIniSettingsService>().GetString("Language.Culture") ?? "en-US");
         CultureInfo.CurrentCulture = Strings.Resources.Culture;
 
         // Desktop setup

@@ -1,9 +1,12 @@
-﻿namespace DoomMapGuessr.Services.Cache.Abstractions;
+﻿using System;
+
+
+namespace DoomMapGuessr.Services.Cache.Abstractions;
 
 /// <summary>
 /// A synchronous caching service.
 /// </summary>
-public interface ICachingService
+public interface ICachingService : IDisposable
 {
 
     /// <summary>
@@ -25,7 +28,7 @@ public interface ICachingService
     /// <param name="key">The key</param>
     /// <typeparam name="T">The type of data to store</typeparam>
     /// <returns>The value</returns>
-    T? Get<T>(string key);
+    T? GetItem<T>(string key);
 
     /// <summary>
     /// Gets a cached string.
@@ -54,7 +57,7 @@ public interface ICachingService
     /// <param name="value">The value to cache</param>
     /// <param name="target">The cache location</param>
     /// <typeparam name="T">The type</typeparam>
-    void Set<T>(
+    void SetItem<T>(
         string key,
         T value,
         CacheTarget target
