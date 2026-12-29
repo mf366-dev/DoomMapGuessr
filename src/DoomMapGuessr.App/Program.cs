@@ -30,6 +30,7 @@ using DoomMapGuessr.Models;
 using DoomMapGuessr.Services;
 using DoomMapGuessr.Services.Cache;
 using DoomMapGuessr.Services.Cache.Abstractions;
+using DoomMapGuessr.Services.Navigation;
 using DoomMapGuessr.Services.Settings;
 using DoomMapGuessr.ViewModels;
 
@@ -42,7 +43,7 @@ namespace DoomMapGuessr;
 #pragma warning disable CA1515
 
 // ReSharper disable once ConvertToStaticClass
-public sealed class Program
+internal sealed class Program
 {
     private const string TrueString = "1";
 
@@ -85,8 +86,7 @@ public sealed class Program
 
                                         services.AddSingleton<SqLiteConnectionFactory>();
 
-                                        // MainWindowViewModel is both the view model and the navigation service
-                                        services.AddSingleton<INavigationService>(s => s.GetRequiredService<MainWindowViewModel>());
+                                        services.AddSingleton<INavigationService, NavigationSystem>();
                                     }
                  );
 

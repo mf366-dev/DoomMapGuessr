@@ -6,7 +6,7 @@ namespace DoomMapGuessr.Views;
 /// <summary>
 /// Page containing player's unlocked achievements and items.
 /// </summary>
-public partial class AchievementsUnlockablesPage : UserControl
+internal partial class AchievementsUnlockablesPage : UserControl
 {
 
     /// <summary>

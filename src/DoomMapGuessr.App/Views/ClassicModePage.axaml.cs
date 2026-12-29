@@ -8,7 +8,7 @@ namespace DoomMapGuessr.Views;
 /// <summary>
 /// Page for playing DoomMapGuessr Classic Mode.
 /// </summary>
-public partial class ClassicModePage : UserControl
+internal partial class ClassicModePage : UserControl
 {
     /// <summary>
     /// Initializes the page.

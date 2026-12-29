@@ -3,7 +3,7 @@
 using CommunityToolkit.Mvvm.Input;
 
 using DoomMapGuessr.Helpers;
-using DoomMapGuessr.Services;
+using DoomMapGuessr.Services.Navigation;
 using DoomMapGuessr.Strings;
 
 using Octokit;
@@ -11,13 +11,8 @@ using Octokit;
 
 namespace DoomMapGuessr.ViewModels;
 
-public partial class HomePageViewModel : ViewModelBase
+internal partial class HomePageViewModel : ViewModelBase
 {
-
-    private readonly string[] greetings = [Resources.Greetings_Regular01, Resources.Greetings_Regular02];
-
-    private readonly Random random = new();
-
     /// <summary>
     /// Initializes the home page view model.
     /// </summary>
@@ -41,31 +36,28 @@ public partial class HomePageViewModel : ViewModelBase
     /// The random (or not so random) greeting chosen
     /// to be displayed in the home page.
     /// </summary>
-    public string RandomGreeting =>
+    public string Greeting =>
         DateTime.Now.Hour switch
         {
-
             3        => Resources.Greetings_CreepyHour01,
+            < 12     => Resources.Greetings_Regular01,
             18 or 19 => Resources.Greetings_Sunset01,
-            _        => random.GetItems(greetings, 1)[0]
-
+            < 23     => Resources.Greetings_Regular02,
+            _        => Resources.Greetings_HelloWorld
         };
 
     [RelayCommand]
-    private static void NavigateToUnlockables() => ApplicationServices.Get<INavigationService>().NavigateTo("AchievementsUnlockables");
+    private static void NavigateToUnlockables() => ApplicationServices.Get<INavigationService>().NavigateTo(PageId.Unlockables);
 
     [RelayCommand]
-    private static void NavigateToClassicMode() => ApplicationServices.Get<INavigationService>().NavigateTo("ClassicMode");
+    private static void NavigateToClassicMode() => ApplicationServices.Get<INavigationService>().NavigateTo(PageId.ClassicMode);
 
     [RelayCommand]
     private static void OpenGitHubRepo()
     {
-
         if (ApplicationServices.Get<Release>().HtmlUrl is null)
             return;
 
         _ = WebBrowser.OpenUrl(ApplicationServices.Get<Release>().HtmlUrl);
-
     }
-
 }

@@ -6,4 +6,4 @@ namespace DoomMapGuessr.ViewModels;
 /// <summary>
 /// Observable view model.
 /// </summary>
-public class ViewModelBase : ObservableObject;
+internal class ViewModelBase : ObservableObject;

@@ -8,7 +8,7 @@ namespace DoomMapGuessr.Helpers;
 /// <summary>
 /// Helper class for fetching GitHub Releases.
 /// </summary>
-public static class ReleaseFetcher
+internal static class ReleaseFetcher
 {
     private static readonly GitHubClient client = new(new ProductHeaderValue("DoomMapGuessr"));
 

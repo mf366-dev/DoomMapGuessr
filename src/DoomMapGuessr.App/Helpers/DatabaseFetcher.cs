@@ -10,7 +10,7 @@ namespace DoomMapGuessr.Helpers;
 /// <summary>
 /// Helper class for fetching the DoomMapGuessr official database, as well the DOLU file.
 /// </summary>
-public static class DatabaseFetcher
+internal static class DatabaseFetcher
 {
     private static readonly HttpClient client = new();
 

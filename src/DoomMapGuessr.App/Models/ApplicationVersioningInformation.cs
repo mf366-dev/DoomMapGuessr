@@ -7,7 +7,7 @@ namespace DoomMapGuessr.Models;
 /// <summary>
 /// An immutable data structure containing information on an application's versioning.
 /// </summary>
-public record ApplicationVersioningInformation
+internal record ApplicationVersioningInformation
 {
     /// <summary>
     /// Initializes a new instance of the

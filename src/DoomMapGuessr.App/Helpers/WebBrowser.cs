@@ -7,7 +7,7 @@ namespace DoomMapGuessr.Helpers;
 /// <summary>
 /// Helper class for default webbrowser usage.
 /// </summary>
-public static class WebBrowser
+internal static class WebBrowser
 {
     /// <summary>
     /// Opens a URL in the default browser.

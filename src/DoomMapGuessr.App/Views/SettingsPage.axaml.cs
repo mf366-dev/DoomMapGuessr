@@ -6,7 +6,7 @@ namespace DoomMapGuessr.Views;
 /// <summary>
 /// DoomMapGuessr's settings page.
 /// </summary>
-public partial class SettingsPage : UserControl
+internal partial class SettingsPage : UserControl
 {
 
     /// <summary>

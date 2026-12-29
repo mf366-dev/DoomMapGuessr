@@ -3,7 +3,7 @@
 /// <summary>
 /// Supported image aspect ratios.
 /// </summary>
-public enum AspectRatio
+internal enum AspectRatio
 {
     /// <summary>
     /// Original image proportions.

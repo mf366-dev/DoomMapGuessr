@@ -12,7 +12,7 @@ namespace DoomMapGuessr;
 /// <summary>
 /// Helper class for getting required services (DI).
 /// </summary>
-public static class ApplicationServices
+internal static class ApplicationServices
 {
 
     /// <summary>

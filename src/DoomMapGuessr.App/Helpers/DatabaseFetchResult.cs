@@ -3,7 +3,7 @@
 /// <summary>
 /// Possible outcomes of fetching the database.
 /// </summary>
-public enum DatabaseFetchResult
+internal enum DatabaseFetchResult
 {
     /// <summary>
     /// Used the cache, did not check the

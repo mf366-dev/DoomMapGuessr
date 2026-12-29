@@ -14,7 +14,7 @@ using DoomMapGuessr.Strings;
 
 namespace DoomMapGuessr.ViewModels;
 
-public partial class SettingsPageViewModel : ViewModelBase
+internal partial class SettingsPageViewModel : ViewModelBase
 {
     [ObservableProperty]
     public partial int Language_CurrentIndex { get; set; } = Array.IndexOf(

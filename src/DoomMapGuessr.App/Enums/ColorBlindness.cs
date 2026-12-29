@@ -3,7 +3,7 @@
 /// <summary>
 /// Supported color blindness settings.
 /// </summary>
-public enum ColorBlindness
+internal enum ColorBlindness
 {
     /// <summary>
     /// No color blindness.

@@ -6,7 +6,7 @@ namespace DoomMapGuessr.Views;
 /// <summary>
 /// DoomMapGuessr's main window.
 /// </summary>
-public partial class MainWindow : Window
+internal partial class MainWindow : Window
 {
 
     /// <summary>

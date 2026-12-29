@@ -1,9 +1,29 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DoomMapGuessr.ViewModels"
+             xmlns:views="using:DoomMapGuessr.Views"
              xmlns:converters="clr-namespace:Avalonia.Controls.Converters;assembly=Avalonia.Controls"
              x:Class="DoomMapGuessr.App"
              RequestedThemeVariant="Default">
 	<!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
+
+	<Application.DataTemplates>
+		<DataTemplate DataType="{x:Type vm:HomePageViewModel}">
+			<views:HomePage />
+		</DataTemplate>
+		<DataTemplate DataType="{x:Type vm:SettingsPageViewModel}">
+			<views:SettingsPage />
+		</DataTemplate>
+		<DataTemplate DataType="{x:Type vm:ClassicModeViewModel}">
+			<views:ClassicModePage />
+		</DataTemplate>
+		<DataTemplate DataType="{x:Type vm:AchievementsUnlockablesViewModel}">
+			<views:AchievementsUnlockablesPage />
+		</DataTemplate>
+		<DataTemplate DataType="{x:Type vm:PrecisionModeViewModel}">
+			<views:PrecisionModePage />
+		</DataTemplate>
+	</Application.DataTemplates>
 
 	<Application.Resources>
 		<ResourceDictionary>

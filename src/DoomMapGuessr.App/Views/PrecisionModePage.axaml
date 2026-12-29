@@ -9,5 +9,10 @@
 	<Design.DataContext>
 		<vm:PrecisionModeViewModel />
 	</Design.DataContext>
-	Coming soon (maybe? hopefully!!)
+
+	<TextBlock VerticalAlignment="Center"
+	           HorizontalAlignment="Center"
+	           Classes="h3">
+		Coming soon
+	</TextBlock>
 </UserControl>

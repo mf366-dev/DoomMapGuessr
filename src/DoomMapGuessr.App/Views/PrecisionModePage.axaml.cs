@@ -6,7 +6,7 @@ namespace DoomMapGuessr.Views;
 /// <summary>
 /// Page for playing the precision mode.
 /// </summary>
-public partial class PrecisionModePage : UserControl
+internal partial class PrecisionModePage : UserControl
 {
 
     /// <summary>

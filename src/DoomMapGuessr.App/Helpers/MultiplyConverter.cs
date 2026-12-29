@@ -9,7 +9,7 @@ namespace DoomMapGuessr.Helpers;
 /// <summary>
 /// A converter that multiplies two values.
 /// </summary>
-public class MultiplyConverter : IValueConverter
+internal class MultiplyConverter : IValueConverter
 {
     /// <summary>
     /// Converts a multiplication into the product (result).

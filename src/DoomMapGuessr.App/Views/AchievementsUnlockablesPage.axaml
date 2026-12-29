@@ -9,5 +9,10 @@
 	<Design.DataContext>
 		<vm:AchievementsUnlockablesViewModel />
 	</Design.DataContext>
-	This works I guess.
+
+	<TextBlock VerticalAlignment="Center"
+	           HorizontalAlignment="Center"
+	           Classes="h3">
+		Coming soon
+	</TextBlock>
 </UserControl>

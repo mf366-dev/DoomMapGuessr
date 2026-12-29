@@ -5,8 +5,6 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:strings="clr-namespace:DoomMapGuessr.Strings"
         mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="710"
-        MinWidth="800"
-        MinHeight="600"
         x:Class="DoomMapGuessr.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Icon="/Assets/Icon.ico"
@@ -18,62 +16,18 @@
 		<vm:MainWindowViewModel />
 	</Design.DataContext>
 
-	<SplitView
-		IsPaneOpen="{Binding IsSidebarOpen}"
-		OpenPaneLength="250"
-		CompactPaneLength="52"
-		DisplayMode="CompactInline">
+	<Grid RowDefinitions="Auto,*">
+		<TabStrip Grid.Row="0"
+		          SelectedIndex="{Binding CurrentPageIndex}">
+			<TabStripItem>Home</TabStripItem>
+			<TabStripItem>Classic</TabStripItem>
+			<TabStripItem>Precision</TabStripItem>
+			<TabStripItem>Items</TabStripItem>
+			<TabStripItem>Settings</TabStripItem>
+		</TabStrip>
 
-		<SplitView.Pane>
-
-			<Grid RowDefinitions="Auto, Auto, Auto, Auto, Auto, *" Margin="8">
-				<Button Grid.Row="0" Classes="nav" Command="{Binding NavigateTo}"
-				        CommandParameter="ToggleSidebarPane">
-					<PathIcon Data="{DynamicResource Geometry.Menu600}" Width="16" Height="16" />
-				</Button>
-
-				<Button Grid.Row="1" Classes="nav" Command="{Binding NavigateTo}" CommandParameter="Home">
-					<StackPanel Spacing="12" HorizontalAlignment="Left">
-						<PathIcon Data="{DynamicResource Geometry.Home600}" Width="16" Height="16" />
-						<TextBlock Text="{x:Static strings:Resources.Menu_Home}" />
-					</StackPanel>
-				</Button>
-
-				<Button Grid.Row="2" Classes="nav" Command="{Binding NavigateTo}" CommandParameter="ClassicMode">
-					<StackPanel Spacing="12" HorizontalAlignment="Left">
-						<PathIcon Data="{DynamicResource Geometry.Image600}" Width="16" Height="16" />
-						<TextBlock Text="{x:Static strings:Resources.Menu_ClassicMode}" />
-					</StackPanel>
-				</Button>
-
-				<Button Grid.Row="3" Classes="nav" Command="{Binding NavigateTo}" CommandParameter="PrecisionMode">
-					<StackPanel Spacing="12" HorizontalAlignment="Left">
-						<PathIcon Data="{DynamicResource Geometry.LocationOn600}" Width="16" Height="16" />
-						<TextBlock Text="{x:Static strings:Resources.Menu_PrecisionMode}" />
-					</StackPanel>
-				</Button>
-
-				<Button Grid.Row="4" Classes="nav" Command="{Binding NavigateTo}" CommandParameter="AchievementsUnlockables">
-					<StackPanel Spacing="12" HorizontalAlignment="Left">
-						<PathIcon Data="{DynamicResource Geometry.Trophy600}" Width="16" Height="16" />
-						<TextBlock Text="{x:Static strings:Resources.Menu_Achievements}" />
-					</StackPanel>
-				</Button>
-
-				<Button Grid.Row="5" Classes="nav" VerticalAlignment="Bottom" Command="{Binding NavigateTo}"
-				        CommandParameter="Settings">
-					<StackPanel Spacing="12" HorizontalAlignment="Left">
-						<PathIcon Data="{DynamicResource Geometry.Settings600}" Width="16" Height="16" />
-						<TextBlock Text="{x:Static strings:Resources.Menu_Settings}" />
-					</StackPanel>
-				</Button>
-			</Grid>
-
-		</SplitView.Pane>
-
-		<SplitView.Content>
-			<ContentControl Margin="16" Content="{Binding CurrentPage}" />
-		</SplitView.Content>
-
-	</SplitView>
+		<ContentControl Grid.Row="1"
+		                Content="{Binding CurrentPage}"
+		                Padding="16" />
+	</Grid>
 </Window>

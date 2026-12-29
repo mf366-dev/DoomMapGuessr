@@ -1,8 +1,6 @@
-﻿using Avalonia.Controls;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 
-using CommunityToolkit.Mvvm.ComponentModel;
-
-using DoomMapGuessr.Services;
+using DoomMapGuessr.Services.Navigation;
 using DoomMapGuessr.Views;
 
 
@@ -11,77 +9,30 @@ namespace DoomMapGuessr.ViewModels;
 /// <summary>
 /// View model for the <see cref="MainWindow" />.
 /// </summary>
-public partial class MainWindowViewModel : ViewModelBase,
-                                           INavigationService
+internal partial class MainWindowViewModel : ViewModelBase
 {
-
     /// <summary>
     /// Initializes the ViewModel for the <see cref="MainWindow" />.
     /// </summary>
-    public MainWindowViewModel() => CurrentPage = new HomePage { DataContext = ApplicationServices.Get<HomePageViewModel>() };
+    public MainWindowViewModel() => ApplicationServices.Get<INavigationService>().NavigationRequested += OnNavigationRequested;
 
-    [ObservableProperty]
-    public partial UserControl CurrentPage { get; set; }
+    private void OnNavigationRequested(object? sender, NavigationRequestEventArgs e) => CurrentPageIndex = (int)e.NewPageId;
 
-    [ObservableProperty]
-    public partial bool IsSidebarOpen { get; set; } = true;
-
-    /// <inheritdoc />
-    public void NavigateTo(string pageName)
-    {
-
-        switch (pageName)
+    /// <summary>
+    /// The currently shown page.
+    /// </summary>
+    public ViewModelBase CurrentPage =>
+        (PageId)CurrentPageIndex switch
         {
+            PageId.Home          => ApplicationServices.Get<HomePageViewModel>(),
+            PageId.ClassicMode   => ApplicationServices.Get<ClassicModeViewModel>(),
+            PageId.PrecisionMode => ApplicationServices.Get<PrecisionModeViewModel>(),
+            PageId.Unlockables   => ApplicationServices.Get<AchievementsUnlockablesViewModel>(),
+            PageId.Settings      => ApplicationServices.Get<SettingsPageViewModel>(),
+            _                    => ApplicationServices.Get<HomePageViewModel>()
+        };
 
-            case "Home":
-                CurrentPage = new HomePage { DataContext = ApplicationServices.Get<HomePageViewModel>() };
-
-                break;
-
-            case "ClassicMode":
-                CurrentPage = new ClassicModePage { DataContext = ApplicationServices.Get<ClassicModeViewModel>() };
-
-                break;
-
-            case "PrecisionMode":
-                CurrentPage = new PrecisionModePage { DataContext = ApplicationServices.Get<PrecisionModeViewModel>() };
-
-                break;
-
-            case "AchievementsUnlockables":
-                CurrentPage = new AchievementsUnlockablesPage { DataContext = ApplicationServices.Get<AchievementsUnlockablesViewModel>() };
-
-                break;
-
-            case "Settings":
-                CurrentPage = new SettingsPage { DataContext = ApplicationServices.Get<SettingsPageViewModel>() };
-
-                break;
-
-            case "CloseSidebarPane":
-                IsSidebarOpen = false;
-
-                break;
-
-            case "OpenSidebarPane":
-                IsSidebarOpen = true;
-
-                break;
-
-            case "ToggleSidebarPane":
-                IsSidebarOpen = !IsSidebarOpen;
-
-                break;
-
-        }
-
-    }
-
-    /// <inheritdoc />
-    public void NavigateTo(
-        string pageName,
-        object? parameter
-    ) =>
-        NavigateTo(pageName);
-
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CurrentPage))]
+    public partial int CurrentPageIndex { get; set; } = 0;
 }
